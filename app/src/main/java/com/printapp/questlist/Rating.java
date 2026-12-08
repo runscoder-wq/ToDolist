@@ -8,6 +8,8 @@ import android.net.ConnectivityManager;
 final class Rating {
     private Rating() {}
 
+    private static final java.util.Set<Long> inFlight = new java.util.HashSet<>();
+
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
 
     static String model(Context c) {
@@ -24,8 +26,9 @@ final class Rating {
     static void rateAsync(Activity a, long taskId, Runnable onDone) {
         String key = prefs(a).getString("gemini_key", "");
         if (key == null || key.trim().isEmpty() || !hasNetwork(a)) return;
+        synchronized (inFlight) { if (!inFlight.add(taskId)) return; }
         String model = model(a);
-        new Thread(() -> {
+        new Thread(() -> { try {
             Db db = Db.get(a);
             Task t = db.getTask(taskId);
             if (t == null || !t.unrated) return;
@@ -37,6 +40,7 @@ final class Rating {
             fresh.unrated = false;
             db.updateTask(fresh);
             a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed() && onDone != null) onDone.run(); });
+        } finally { synchronized (inFlight) { inFlight.remove(taskId); } }
         }).start();
     }
 }

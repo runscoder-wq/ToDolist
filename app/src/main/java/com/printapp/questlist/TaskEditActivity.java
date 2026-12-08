@@ -76,17 +76,20 @@ public class TaskEditActivity extends Activity {
         if (name.isEmpty()) { Toast.makeText(this, "Title is required", Toast.LENGTH_SHORT).show(); return; }
         Db db = Db.get(this);
         int pick = diff.getSelectedItemPosition();
-        Task t = task != null ? task : new Task();
+        Task old = task == null ? null : db.getTask(taskId); // fresh: AI may have rated since open
+        if (task != null && old == null) { finish(); return; }
+        Task t = old != null ? old : new Task();
         t.sectionId = sectionId;
         t.title = name;
         t.notes = notes.getText().toString();
         t.dueAt = dueAt;
         boolean rateIt = false;
         if (pick != AUTO) { t.difficulty = pick; t.unrated = false; }
-        else if (task == null || task.unrated) { t.difficulty = task == null ? 2 : task.difficulty; t.unrated = true; rateIt = true; }
+        else if (old == null) { t.difficulty = 2; t.unrated = true; rateIt = true; }
+        else if (old.unrated) rateIt = true; // t already holds fresh difficulty/unrated
         // else: existing rated task left on Auto keeps its rating
         long id;
-        if (task == null) id = db.addTask(t); else { db.updateTask(t); id = t.id; }
+        if (old == null) id = db.addTask(t); else { db.updateTask(t); id = t.id; }
         afterTaskChanged(id);
         if (rateIt) Rating.rateAsync(this, id, null);
         finish();
