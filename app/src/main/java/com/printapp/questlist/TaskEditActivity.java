@@ -1,9 +1,10 @@
 package com.printapp.questlist;
 
-import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -20,6 +21,8 @@ public class TaskEditActivity extends BaseActivity {
     private long taskId, sectionId;
     private Task task;
     private Long dueAt;
+    private int priority = 2; // new tasks start on Mid
+    private ViewGroup[] prioViews;
     private EditText title, notes;
     private Button dueBtn;
     private Spinner diff;
@@ -51,10 +54,26 @@ public class TaskEditActivity extends BaseActivity {
             notes.setText(task.notes);
             dueAt = task.dueAt;
             diff.setSelection(task.unrated ? AUTO : task.difficulty);
+            priority = task.priority;
         }
-        // title, notes and difficulty restore themselves (views with ids); the due date does not
-        if (b != null) dueAt = b.getBoolean("has_due") ? b.getLong("due_at") : null;
+        // title, notes and difficulty restore themselves (views with ids); the due date and priority do not
+        if (b != null) {
+            dueAt = b.getBoolean("has_due") ? b.getLong("due_at") : null;
+            priority = b.getInt("priority", priority);
+        }
         showDue();
+        prioViews = new ViewGroup[] {findViewById(R.id.prio_low), findViewById(R.id.prio_mid), findViewById(R.id.prio_high)};
+        for (int p = 1; p <= 3; p++) {
+            int picked = p;
+            prioViews[p - 1].setOnClickListener(v -> {
+                priority = picked;
+                // a hand-picked priority means not on Auto
+                if (diff.getSelectedItemPosition() == AUTO)
+                    diff.setSelection(task == null ? 2 : Math.max(1, Math.min(5, task.difficulty)));
+                showPriority();
+            });
+        }
+        showPriority();
         dueBtn.setOnClickListener(v -> pickDue());
         findViewById(R.id.due_clear).setOnClickListener(v -> { dueAt = null; showDue(); });
         findViewById(R.id.save).setOnClickListener(v -> save());
@@ -70,6 +89,18 @@ public class TaskEditActivity extends BaseActivity {
         super.onSaveInstanceState(out);
         out.putBoolean("has_due", dueAt != null);
         if (dueAt != null) out.putLong("due_at", dueAt);
+        out.putInt("priority", priority);
+    }
+
+    private void showPriority() {
+        for (int p = 1; p <= 3; p++) {
+            GradientDrawable d = new GradientDrawable();
+            d.setShape(GradientDrawable.OVAL);
+            d.setColor(Look.priorityColor(this, p));
+            if (p == priority) d.setStroke(Math.round(3 * getResources().getDisplayMetrics().density), Look.color(this, R.attr.qlInk));
+            prioViews[p - 1].getChildAt(0).setBackground(d);
+            prioViews[p - 1].setSelected(p == priority);
+        }
     }
 
     private void showDue() {
@@ -106,10 +137,14 @@ public class TaskEditActivity extends BaseActivity {
         t.notes = notes.getText().toString();
         t.dueAt = dueAt;
         boolean rateIt = false;
-        if (pick != AUTO) { t.difficulty = pick; t.unrated = false; }
-        else if (old == null) { t.difficulty = 2; t.unrated = true; rateIt = true; }
-        else if (old.unrated) rateIt = true; // t already holds fresh difficulty/unrated
-        // else: existing rated task left on Auto keeps its rating
+        if (pick != AUTO) { t.difficulty = pick; t.priority = priority; t.unrated = false; }
+        else if (old == null) { t.difficulty = 2; t.priority = 2; t.unrated = true; rateIt = true; }
+        else {
+            // Auto on an existing task: keep fresh values, but a priority changed here still sticks
+            if (priority != task.priority) t.priority = priority;
+            if (old.unrated) rateIt = true; // t already holds fresh difficulty/unrated
+            // else: existing rated task left on Auto keeps its rating
+        }
         long id;
         if (old == null) id = db.addTask(t); else { db.updateTask(t); id = t.id; }
         if (!Objects.equals(prevDue, dueAt)) Reminders.cancel(this, id); // drop snooze + stale notifications; sync re-arms 0-3

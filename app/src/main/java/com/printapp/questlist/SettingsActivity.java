@@ -1,8 +1,7 @@
 package com.printapp.questlist;
 
-import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -40,7 +39,8 @@ public class SettingsActivity extends BaseActivity {
     private void row(int id, String label, boolean ok, Intent fix) {
         TextView v = findViewById(id);
         v.setText(label + ": " + (ok ? "OK" : "Fix"));
-        v.setTextColor(ok ? ((TextView) findViewById(R.id.save)).getTextColors().getDefaultColor() : Color.RED);
+        v.setTextColor(Look.color(this, ok ? R.attr.qlInk : R.attr.qlLateText));
+        v.setTypeface(null, ok ? Typeface.NORMAL : Typeface.BOLD);
         v.setOnClickListener(ok ? null : x -> {
             try { startActivity(fix); } catch (android.content.ActivityNotFoundException e) {
                 Toast.makeText(this, "Open system settings to fix this", Toast.LENGTH_SHORT).show();

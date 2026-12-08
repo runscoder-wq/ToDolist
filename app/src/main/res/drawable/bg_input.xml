@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- outlined input / chunky button: bg_chip style with a 12dp radius -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/qlBg" />
+    <stroke android:width="2dp" android:color="?attr/qlInk" />
+    <corners android:radius="12dp" />
+</shape>

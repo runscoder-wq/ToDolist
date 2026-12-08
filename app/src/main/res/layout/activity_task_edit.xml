@@ -5,22 +5,69 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:padding="16dp">
     <EditText android:id="@+id/title" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:hint="Title" android:inputType="textCapSentences" />
+        android:layout_height="wrap_content" android:hint="Title" android:inputType="textCapSentences"
+        android:background="@drawable/bg_input" android:padding="12dp" android:minHeight="48dp"
+        android:textSize="16sp" android:textColor="?attr/qlInk" android:textColorHint="?attr/qlMuted" />
     <EditText android:id="@+id/notes" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:hint="Notes" android:minLines="3"
-        android:gravity="top" android:inputType="textMultiLine|textCapSentences" />
+        android:gravity="top" android:inputType="textMultiLine|textCapSentences"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_input" android:padding="12dp"
+        android:textSize="16sp" android:textColor="?attr/qlInk" android:textColorHint="?attr/qlMuted" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical">
+        android:layout_marginTop="12dp" android:orientation="horizontal" android:gravity="center_vertical">
         <Button android:id="@+id/due" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content" android:minHeight="48dp" android:stateListAnimator="@null"
+            android:background="@drawable/bg_input" android:textAllCaps="false"
+            android:textSize="16sp" android:textColor="?attr/qlInk" />
         <Button android:id="@+id/due_clear" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="Clear" />
+            android:layout_height="wrap_content" android:text="Clear" android:layout_marginStart="12dp"
+            android:minHeight="48dp" android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:stateListAnimator="@null" android:background="@drawable/bg_input" android:textAllCaps="false"
+            android:textSize="16sp" android:textColor="?attr/qlInk" />
     </LinearLayout>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="12dp" android:text="Difficulty" />
-    <Spinner android:id="@+id/difficulty" android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_marginTop="16dp" android:text="PRIORITY" android:textSize="13sp"
+        android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
+    <!-- each container is a 48dp+ tap target; its first child is the dot, styled in code -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <LinearLayout android:id="@+id/prio_low" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
+            android:gravity="center" android:padding="6dp" android:contentDescription="Low priority">
+            <View android:layout_width="28dp" android:layout_height="28dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="Low" android:textSize="13sp"
+                android:textColor="?attr/qlInk" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/prio_mid" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
+            android:gravity="center" android:padding="6dp" android:contentDescription="Mid priority">
+            <View android:layout_width="28dp" android:layout_height="28dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="Mid" android:textSize="13sp"
+                android:textColor="?attr/qlInk" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/prio_high" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
+            android:gravity="center" android:padding="6dp" android:contentDescription="High priority">
+            <View android:layout_width="28dp" android:layout_height="28dp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="High" android:textSize="13sp"
+                android:textColor="?attr/qlInk" android:importantForAccessibility="no" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:text="DIFFICULTY" android:textSize="13sp"
+        android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
+    <!-- frame carries the outline so the spinner keeps its dropdown arrow -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:background="@drawable/bg_input" android:padding="4dp">
+        <Spinner android:id="@+id/difficulty" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp" />
+    </FrameLayout>
     <Button android:id="@+id/save" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Save" />
+        android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="SAVE"
+        android:minHeight="52dp" android:stateListAnimator="@null" android:background="@drawable/bg_button_primary"
+        android:textSize="16sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
 </LinearLayout>
 </ScrollView>
