@@ -15,4 +15,6 @@ public class XpTest {
         assertEquals("Task Master", Xp.rankOf(71)); assertEquals("Task Master", Xp.rankOf(100)); assertEquals("Legend", Xp.rankOf(101)); }
     @Test public void nextRank() { assertEquals(21, Xp.nextRankLevel(1)); assertEquals(41, Xp.nextRankLevel(21)); assertEquals(71, Xp.nextRankLevel(70));
         assertEquals(101, Xp.nextRankLevel(71)); assertEquals(-1, Xp.nextRankLevel(101)); }
+    @Test public void rankIndexOrder() { assertEquals(0, Xp.rankIndex(1)); assertEquals(0, Xp.rankIndex(20)); assertEquals(1, Xp.rankIndex(21));
+        assertEquals(3, Xp.rankIndex(100)); assertEquals(4, Xp.rankIndex(500)); }
 }

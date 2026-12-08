@@ -76,8 +76,10 @@ public class SectionActivity extends BaseActivity {
                 boolean done = t.doneAt != null;
                 v.setBackgroundResource(late ? R.drawable.bg_card_late : R.drawable.bg_card);
                 v.findViewById(R.id.late_tag).setVisibility(late ? View.VISIBLE : View.GONE);
-                v.findViewById(R.id.dot).setBackgroundTintList(
-                        ColorStateList.valueOf(Look.priorityColor(SectionActivity.this, t.priority)));
+                View dot = v.findViewById(R.id.dot);
+                dot.setBackgroundTintList(ColorStateList.valueOf(Look.priorityColor(SectionActivity.this, t.priority)));
+                dot.setContentDescription(t.priority >= 3 ? "High priority" : t.priority == 2 ? "Mid priority" : "Low priority");
+                dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
                 TextView title = v.findViewById(R.id.title);
                 title.setText(t.title);
                 title.setTextColor(Look.color(SectionActivity.this, done ? R.attr.qlMuted : R.attr.qlInk));
@@ -114,6 +116,10 @@ public class SectionActivity extends BaseActivity {
             return true;
         });
         findViewById(R.id.bar_add).setOnClickListener(v -> edit(-1));
+        findViewById(R.id.bar_add).setContentDescription("Add task");
+        View back = findViewById(R.id.bar_back);
+        back.setVisibility(View.VISIBLE);
+        back.setOnClickListener(v -> finish());
         TextView chip = findViewById(R.id.sort_chip);
         chip.setVisibility(View.VISIBLE);
         chip.setOnClickListener(this::showSortMenu);
@@ -135,6 +141,11 @@ public class SectionActivity extends BaseActivity {
             o.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
             o.setTextColor(Look.color(this, R.attr.qlInk));
             o.setPadding(pad, pad * 3 / 4, pad, pad * 3 / 4);
+            o.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            o.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            android.util.TypedValue tv = new android.util.TypedValue();
+            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+            o.setBackgroundResource(tv.resourceId);
             o.setOnClickListener(x -> {
                 Rating.prefs(this).edit().putString("sort_" + sectionId, mode).apply();
                 pop.dismiss();
@@ -183,14 +194,12 @@ public class SectionActivity extends BaseActivity {
         int now = Db.get(this).totalXp();
         int before = Xp.levelOf(lastXp).level, after = Xp.levelOf(now).level;
         if (after > before) {
-            String rank = Xp.rankOf(after);
-            if (!rank.equals(Xp.rankOf(before))) {
-                new AlertDialog.Builder(this).setTitle("New rank: " + rank + "!").setPositiveButton("OK", null).show();
-            } else Toast.makeText(this, "Level up!", Toast.LENGTH_SHORT).show();
+            if (Xp.rankIndex(after) == Xp.rankIndex(before)) Toast.makeText(this, "Level up!", Toast.LENGTH_SHORT).show();
             ((ProgressBar) xpBar.findViewById(R.id.xp_progress)).setProgress(0); // fill up from empty, not backwards
         }
         lastXp = now;
         XpBar.bind(xpBar, now, animate);
+        celebrateRank(now);
     }
 
     private void refresh() {

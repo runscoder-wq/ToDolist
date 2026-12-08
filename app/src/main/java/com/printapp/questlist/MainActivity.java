@@ -86,7 +86,11 @@ public class MainActivity extends BaseActivity {
         App.setOnDataChanged(null);
     }
 
-    void refreshXpBar() { XpBar.bind(findViewById(R.id.xp_bar), Db.get(this).totalXp(), false); }
+    void refreshXpBar() {
+        int xp = Db.get(this).totalXp();
+        XpBar.bind(findViewById(R.id.xp_bar), xp, false);
+        celebrateRank(xp);
+    }
 
     private void refresh() {
         List<Section> l = Db.get(this).listSections();

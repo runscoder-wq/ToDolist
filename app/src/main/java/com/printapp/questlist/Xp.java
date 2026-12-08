@@ -20,7 +20,7 @@ public final class Xp {
         return new Level(1 + xp / PER_LEVEL, xp % PER_LEVEL, PER_LEVEL);
     }
 
-    private static int rankIndex(int level) {
+    public static int rankIndex(int level) {
         int i = 0;
         while (i + 1 < RANK_START.length && level >= RANK_START[i + 1]) i++;
         return i;
