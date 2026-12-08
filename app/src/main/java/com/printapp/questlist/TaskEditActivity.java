@@ -137,8 +137,12 @@ public class TaskEditActivity extends BaseActivity {
         t.notes = notes.getText().toString();
         t.dueAt = dueAt;
         boolean rateIt = false;
-        if (pick != AUTO) { t.difficulty = pick; t.priority = priority; t.unrated = false; }
-        else if (old == null) { t.difficulty = 2; t.priority = 2; t.unrated = true; rateIt = true; }
+        if (pick != AUTO) {
+            t.difficulty = pick;
+            if (old == null || priority != task.priority) t.priority = priority; // untouched dots keep a fresher AI priority
+            t.unrated = false;
+        }
+        else if (old == null) { t.difficulty = 2; t.priority = priority; t.unrated = true; rateIt = true; } // priority is 2 unless a dot was tapped
         else {
             // Auto on an existing task: keep fresh values, but a priority changed here still sticks
             if (priority != task.priority) t.priority = priority;
