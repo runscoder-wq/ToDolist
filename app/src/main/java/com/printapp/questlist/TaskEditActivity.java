@@ -52,6 +52,12 @@ public class TaskEditActivity extends Activity {
         findViewById(R.id.save).setOnClickListener(v -> save());
     }
 
+    @Override protected void onStart() {
+        super.onStart();
+        Section s = Db.get(this).getSection(sectionId);
+        if (s != null && s.isLocked() && !App.isUnlocked(sectionId)) finish();
+    }
+
     private void showDue() {
         dueBtn.setText(dueAt == null ? "No due date"
                 : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(dueAt)));

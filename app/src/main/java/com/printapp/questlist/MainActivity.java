@@ -32,14 +32,20 @@ public class MainActivity extends Activity {
             @Override public View getView(int pos, View v, ViewGroup parent) {
                 if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_section, parent, false);
                 Section s = getItem(pos);
-                ((TextView) v.findViewById(R.id.name)).setText(s.name);
-                ((TextView) v.findViewById(R.id.count)).setText(Db.get(MainActivity.this).openTaskCount(s.id) + " open");
+                ((TextView) v.findViewById(R.id.name)).setText(s.isLocked() ? "\uD83D\uDD12 " + s.name : s.name);
+                ((TextView) v.findViewById(R.id.count)).setText(s.isLocked() ? ""
+                        : Db.get(MainActivity.this).openTaskCount(s.id) + " open");
                 return v;
             }
         };
         list.setAdapter(adapter);
-        list.setOnItemClickListener((p, v, pos, id) ->
-                startActivity(new Intent(this, SectionActivity.class).putExtra("section_id", adapter.getItem(pos).id)));
+        list.setOnItemClickListener((p, v, pos, id) -> {
+            Section s = adapter.getItem(pos);
+            Runnable open = () -> startActivity(new Intent(this, SectionActivity.class).putExtra("section_id", s.id));
+            if (s.isLocked() && !App.isUnlocked(s.id))
+                askPassword(s, () -> { App.markUnlocked(s.id); open.run(); });
+            else open.run();
+        });
         registerForContextMenu(list);
         findViewById(R.id.bar_add).setOnClickListener(v -> nameDialog("New section", "", this::addSection));
         findViewById(R.id.bar_settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
@@ -75,11 +81,65 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Cancel", null).show();
     }
 
+    private void afterLockChanged() {}
+
+    private static EditText pwField(android.content.Context c, String hint) {
+        EditText e = new EditText(c);
+        e.setHint(hint);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        return e;
+    }
+
+    private void askPassword(Section s, Runnable onOk) {
+        EditText e = pwField(this, "Password");
+        new AlertDialog.Builder(this).setTitle("Password for \"" + s.name + "\"").setView(e)
+                .setPositiveButton("OK", (d, w) -> {
+                    String pw = e.getText().toString();
+                    new Thread(() -> {
+                        boolean ok = Lock.verify(pw, s.pwSalt, s.pwHash);
+                        runOnUiThread(() -> {
+                            if (ok) onOk.run();
+                            else Toast.makeText(this, "Wrong password", Toast.LENGTH_SHORT).show();
+                        });
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void newPasswordDialog(Section s, String title) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(48, 16, 48, 0);
+        EditText a = pwField(this, "Password"), b = pwField(this, "Confirm password");
+        box.addView(a);
+        box.addView(b);
+        new AlertDialog.Builder(this).setTitle(title).setView(box)
+                .setPositiveButton("OK", (d, w) -> {
+                    String p1 = a.getText().toString();
+                    if (p1.isEmpty()) { Toast.makeText(this, "Password can't be empty", Toast.LENGTH_SHORT).show(); return; }
+                    if (!p1.equals(b.getText().toString())) { Toast.makeText(this, "Passwords don't match", Toast.LENGTH_SHORT).show(); return; }
+                    new Thread(() -> {
+                        String salt = Lock.newSalt(), hash = Lock.hash(p1, salt);
+                        runOnUiThread(() -> {
+                            Db.get(this).setSectionLock(s.id, hash, salt);
+                            refresh();
+                            afterLockChanged();
+                        });
+                    }).start();
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
+
     @Override public void onCreateContextMenu(ContextMenu m, View v, ContextMenu.ContextMenuInfo i) {
+        Section s = adapter.getItem(((android.widget.AdapterView.AdapterContextMenuInfo) i).position);
         m.add(0, 1, 0, "Rename");
         m.add(0, 2, 1, "Move up");
         m.add(0, 3, 2, "Move down");
         m.add(0, 4, 3, "Delete");
+        if (s.isLocked()) {
+            m.add(0, 6, 4, "Change password");
+            m.add(0, 7, 5, "Remove lock");
+        } else m.add(0, 5, 4, "Lock");
     }
 
     @Override public boolean onContextItemSelected(MenuItem item) {
@@ -91,10 +151,14 @@ public class MainActivity extends Activity {
             case 3: db.moveSection(s.id, 1); refresh(); break;
             case 4:
                 new AlertDialog.Builder(this).setTitle("Delete \"" + s.name + "\"?")
-                        .setMessage("Its tasks are removed too.")
+                        .setMessage(s.isLocked() ? "This section is locked, but deleting it needs no password. All its tasks will be wiped."
+                                : "Its tasks are removed too.")
                         .setPositiveButton("Delete", (d, w) -> { db.deleteSection(s.id); refresh(); refreshXpBar(); })
                         .setNegativeButton("Cancel", null).show();
                 break;
+            case 5: newPasswordDialog(s, "Lock \"" + s.name + "\""); break;
+            case 6: askPassword(s, () -> newPasswordDialog(s, "New password")); break;
+            case 7: askPassword(s, () -> { db.setSectionLock(s.id, null, null); refresh(); afterLockChanged(); }); break;
             default: return false;
         }
         return true;

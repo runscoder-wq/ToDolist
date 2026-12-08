@@ -86,6 +86,12 @@ public class SectionActivity extends Activity {
         startActivity(i);
     }
 
+    @Override protected void onStart() {
+        super.onStart();
+        Section s = Db.get(this).getSection(sectionId);
+        if (s != null && s.isLocked() && !App.isUnlocked(sectionId)) finish();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (adapter == null) return;

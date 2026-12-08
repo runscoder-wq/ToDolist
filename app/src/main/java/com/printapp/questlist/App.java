@@ -1,0 +1,29 @@
+package com.printapp.questlist;
+
+import android.app.Activity;
+import android.app.Application;
+import android.os.Bundle;
+import java.util.HashSet;
+import java.util.Set;
+
+public class App extends Application {
+    private static final Set<Long> unlocked = new HashSet<>();
+    private int started;
+
+    static synchronized boolean isUnlocked(long sectionId) { return unlocked.contains(sectionId); }
+    static synchronized void markUnlocked(long sectionId) { unlocked.add(sectionId); }
+    private static synchronized void clearUnlocked() { unlocked.clear(); }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override public void onActivityStarted(Activity a) { started++; }
+            @Override public void onActivityStopped(Activity a) { if (--started == 0) clearUnlocked(); }
+            @Override public void onActivityCreated(Activity a, Bundle b) {}
+            @Override public void onActivityResumed(Activity a) {}
+            @Override public void onActivityPaused(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+    }
+}
