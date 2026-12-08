@@ -17,4 +17,11 @@ public class ReminderTest {
       long at10 = ZonedDateTime.of(2026,12,12,10,0,0,0,z).toInstant().toEpochMilli();
       assertEquals(ZonedDateTime.of(2026,12,13,9,0,0,0,z).toInstant().toEpochMilli(), Reminders.nextOverdue(at10, z)); }
     @Test public void lockedHidesTitle() { assertEquals("A task in a locked section is due", Reminders.displayTitle("Secret", true)); assertEquals("Secret", Reminders.displayTitle("Secret", false)); }
+    @Test public void nextOverdueBefore9amIsSameDay() { ZoneId z = ZoneId.of("Asia/Kolkata");
+      long at8 = ZonedDateTime.of(2026,12,12,8,0,0,0,z).toInstant().toEpochMilli();
+      assertEquals(ZonedDateTime.of(2026,12,12,9,0,0,0,z).toInstant().toEpochMilli(), Reminders.nextOverdue(at8, z)); }
+    @Test public void nextOverdueAt9amIsNextDay() { ZoneId z = ZoneId.of("Asia/Kolkata");
+      long at9 = ZonedDateTime.of(2026,12,12,9,0,0,0,z).toInstant().toEpochMilli();
+      assertEquals(ZonedDateTime.of(2026,12,13,9,0,0,0,z).toInstant().toEpochMilli(), Reminders.nextOverdue(at9, z)); }
+    @Test public void triggerEqualToNowExcluded() { long due = 48*H; List<long[]> s = Reminders.slots(due, due - H); assertEquals(1, s.size()); assertEquals(2, s.get(0)[0]); }
 }
