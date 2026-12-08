@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- white check mark inside the 66dp adaptive-icon safe zone -->
+    <path android:pathData="M36,55 L48,67 L72,41" android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF" android:strokeWidth="8"
+        android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

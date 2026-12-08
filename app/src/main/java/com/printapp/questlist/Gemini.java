@@ -36,7 +36,9 @@ public class Gemini {
                     + "Reply with one digit only.\nTask: " + title + "\nNotes: " + notes;
             JSONObject part = new JSONObject().put("text", prompt);
             JSONObject content = new JSONObject().put("parts", new JSONArray().put(part));
-            byte[] body = new JSONObject().put("contents", new JSONArray().put(content)).toString().getBytes("UTF-8");
+            JSONObject gen = new JSONObject().put("thinkingConfig", new JSONObject().put("thinkingBudget", 0)); // no thinking: fits the 8 s timeout
+            byte[] body = new JSONObject().put("contents", new JSONArray().put(content))
+                    .put("generationConfig", gen).toString().getBytes("UTF-8");
 
             conn = (HttpURLConnection) new URL(
                     "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
