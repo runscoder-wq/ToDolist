@@ -17,7 +17,7 @@ public class Db extends SQLiteOpenHelper {
         return instance;
     }
 
-    private Db(Context c) { super(c, "questlist.db", null, 1); }
+    private Db(Context c) { super(c, "questlist.db", null, 2); }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE section(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,"
@@ -26,10 +26,13 @@ public class Db extends SQLiteOpenHelper {
                 + " title TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', difficulty INTEGER NOT NULL,"
                 + " xp INTEGER NOT NULL, due_at INTEGER NULL, done_at INTEGER NULL,"
                 + " xp_awarded INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0,"
-                + " unrated INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)");
+                + " unrated INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,"
+                + " priority INTEGER NOT NULL DEFAULT 2)");
     }
 
-    @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {}
+    @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {
+        if (o < 2) db.execSQL("ALTER TABLE task ADD COLUMN priority INTEGER NOT NULL DEFAULT 2");
+    }
 
     // ---- sections ----
 
@@ -129,10 +132,19 @@ public class Db extends SQLiteOpenHelper {
         }
     }
 
+    public int lateTaskCount(long sectionId, long now) {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM task WHERE section_id=? AND done_at IS NULL AND deleted=0 AND due_at < ?",
+                new String[]{String.valueOf(sectionId), String.valueOf(now)})) {
+            c.moveToFirst();
+            return c.getInt(0);
+        }
+    }
+
     // ---- tasks ----
 
     private static final String TASK_COLS = "id, section_id, title, notes, difficulty, xp, due_at,"
-            + " done_at, xp_awarded, deleted, unrated, created_at";
+            + " done_at, xp_awarded, deleted, unrated, created_at, priority";
 
     private static Task task(Cursor c) {
         Task t = new Task();
@@ -148,6 +160,7 @@ public class Db extends SQLiteOpenHelper {
         t.deleted = c.getInt(9) != 0;
         t.unrated = c.getInt(10) != 0;
         t.createdAt = c.getLong(11);
+        t.priority = c.getInt(12);
         return t;
     }
 
@@ -190,6 +203,7 @@ public class Db extends SQLiteOpenHelper {
         v.put("xp", Xp.forDifficulty(t.difficulty));
         v.put("due_at", t.dueAt);
         v.put("unrated", t.unrated ? 1 : 0);
+        v.put("priority", t.priority);
         return v;
     }
 

@@ -1,6 +1,7 @@
 package com.printapp.questlist;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertNull;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -13,10 +14,12 @@ public class GeminiTest {
         return new JSONObject().put("candidates", new JSONArray().put(new JSONObject().put("content", content))).toString();
     }
 
-    @Test public void plainDigit() throws Exception { assertEquals(3, Gemini.parseDifficulty(wrap("3"))); }
-    @Test public void chatterTakesFirstDigit() throws Exception { assertEquals(4, Gemini.parseDifficulty(wrap("Difficulty: 4"))); }
-    @Test public void outOfRangeFails() throws Exception { assertEquals(-1, Gemini.parseDifficulty(wrap("7"))); }
-    @Test public void emptyTextFails() throws Exception { assertEquals(-1, Gemini.parseDifficulty(wrap(""))); }
-    @Test public void notJsonFails() { assertEquals(-1, Gemini.parseDifficulty("<html>quota</html>")); }
-    @Test public void noCandidatesFails() { assertEquals(-1, Gemini.parseDifficulty("{}")); }
+    @Test public void bothDigits() throws Exception { assertArrayEquals(new int[]{3, 2}, Gemini.parseRating(wrap("3 2"))); }
+    @Test public void chatter() throws Exception { assertArrayEquals(new int[]{4, 3}, Gemini.parseRating(wrap("Difficulty: 4, priority: 3"))); }
+    @Test public void difficultyOnlyDefaultsMidPriority() throws Exception { assertArrayEquals(new int[]{4, 2}, Gemini.parseRating(wrap("4"))); }
+    @Test public void badPriorityDigitDefaultsMid() throws Exception { assertArrayEquals(new int[]{5, 2}, Gemini.parseRating(wrap("5 9"))); }
+    @Test public void outOfRangeDifficultyFails() throws Exception { assertNull(Gemini.parseRating(wrap("7 2"))); }
+    @Test public void emptyFails() throws Exception { assertNull(Gemini.parseRating(wrap(""))); }
+    @Test public void notJsonFails() { assertNull(Gemini.parseRating("<html>quota</html>")); }
+    @Test public void noCandidatesFails() { assertNull(Gemini.parseRating("{}")); }
 }
