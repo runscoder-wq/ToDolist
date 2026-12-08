@@ -22,10 +22,15 @@ public class MainActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setContentView(R.layout.activity_list);
+        setContentView(R.layout.activity_home);
         ((TextView) findViewById(R.id.bar_title)).setText("Quest List");
+        findViewById(R.id.bar_add).setVisibility(View.GONE);
+        TextView rank = findViewById(R.id.xp_rank);
+        rank.setTextSize(24);
+        rank.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL));
+        rank.setBackgroundResource(R.drawable.bg_highlight);
         TextView empty = findViewById(R.id.empty);
-        empty.setText("No sections yet. Tap + to add one.");
+        empty.setText("No sections yet. Tap + NEW SECTION to add one.");
         list = findViewById(R.id.list);
         list.setEmptyView(empty);
         adapter = new ArrayAdapter<Section>(this, 0) {
@@ -33,8 +38,18 @@ public class MainActivity extends BaseActivity {
                 if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_section, parent, false);
                 Section s = getItem(pos);
                 ((TextView) v.findViewById(R.id.name)).setText(s.isLocked() ? "\uD83D\uDD12 " + s.name : s.name);
-                ((TextView) v.findViewById(R.id.count)).setText(s.isLocked() ? ""
-                        : Db.get(MainActivity.this).openTaskCount(s.id) + " open");
+                TextView count = v.findViewById(R.id.count);
+                if (s.isLocked()) count.setText("locked");
+                else {
+                    Db db = Db.get(MainActivity.this);
+                    int late = db.lateTaskCount(s.id, System.currentTimeMillis());
+                    String lateTxt = late > 0 ? late + " late" : "";
+                    android.text.SpannableString sp = new android.text.SpannableString(
+                            (late > 0 ? lateTxt + " · " : "") + db.openTaskCount(s.id) + " open");
+                    if (late > 0) sp.setSpan(new android.text.style.ForegroundColorSpan(
+                            Look.color(MainActivity.this, R.attr.qlLateText)), 0, lateTxt.length(), 0);
+                    count.setText(sp);
+                }
                 return v;
             }
         };
@@ -47,7 +62,7 @@ public class MainActivity extends BaseActivity {
             else open.run();
         });
         registerForContextMenu(list);
-        findViewById(R.id.bar_add).setOnClickListener(v -> nameDialog("New section", "", this::addSection));
+        findViewById(R.id.add_section).setOnClickListener(v -> nameDialog("New section", "", this::addSection));
         findViewById(R.id.bar_settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.banner).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         Reminders.rescheduleAll(this);
