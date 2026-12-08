@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
             Section s = adapter.getItem(pos);
             Runnable open = () -> startActivity(new Intent(this, SectionActivity.class).putExtra("section_id", s.id));
             if (s.isLocked() && !App.isUnlocked(s.id))
-                askPassword(s, () -> { App.markUnlocked(s.id); open.run(); });
+                askPassword(s, () -> { App.markUnlocked(s.id); if (!isFinishing() && !isDestroyed()) open.run(); });
             else open.run();
         });
         registerForContextMenu(list);
@@ -98,9 +98,8 @@ public class MainActivity extends Activity {
                     new Thread(() -> {
                         boolean ok = Lock.verify(pw, s.pwSalt, s.pwHash);
                         runOnUiThread(() -> {
-                            if (isFinishing() || isDestroyed()) return;
-                            if (ok) onOk.run();
-                            else Toast.makeText(this, "Wrong password", Toast.LENGTH_SHORT).show();
+                            if (ok) onOk.run(); // onOk must cope with a dead activity
+                            else if (!isFinishing() && !isDestroyed()) Toast.makeText(this, "Wrong password", Toast.LENGTH_SHORT).show();
                         });
                     }).start();
                 })
@@ -122,8 +121,8 @@ public class MainActivity extends Activity {
                     new Thread(() -> {
                         String salt = Lock.newSalt(), hash = Lock.hash(p1, salt);
                         runOnUiThread(() -> {
+                            Db.get(getApplicationContext()).setSectionLock(s.id, hash, salt);
                             if (isFinishing() || isDestroyed()) return;
-                            Db.get(this).setSectionLock(s.id, hash, salt);
                             refresh();
                             afterLockChanged();
                         });
@@ -159,8 +158,8 @@ public class MainActivity extends Activity {
                         .setNegativeButton("Cancel", null).show();
                 break;
             case 5: newPasswordDialog(s, "Lock \"" + s.name + "\""); break;
-            case 6: askPassword(s, () -> newPasswordDialog(s, "New password")); break;
-            case 7: askPassword(s, () -> { db.setSectionLock(s.id, null, null); refresh(); afterLockChanged(); }); break;
+            case 6: askPassword(s, () -> { if (!isFinishing() && !isDestroyed()) newPasswordDialog(s, "New password"); }); break;
+            case 7: askPassword(s, () -> { Db.get(getApplicationContext()).setSectionLock(s.id, null, null); if (isFinishing() || isDestroyed()) return; refresh(); afterLockChanged(); }); break;
             default: return false;
         }
         return true;
