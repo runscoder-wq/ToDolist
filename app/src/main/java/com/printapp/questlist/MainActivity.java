@@ -45,7 +45,7 @@ public class MainActivity extends BaseActivity {
                     int late = db.lateTaskCount(s.id, System.currentTimeMillis());
                     String lateTxt = late > 0 ? late + " late" : "";
                     android.text.SpannableString sp = new android.text.SpannableString(
-                            (late > 0 ? lateTxt + " · " : "") + db.openTaskCount(s.id) + " open");
+                            (late > 0 ? lateTxt + " 00B7 " : "") + db.openTaskCount(s.id) + " open");
                     if (late > 0) sp.setSpan(new android.text.style.ForegroundColorSpan(
                             Look.color(MainActivity.this, R.attr.qlLateText)), 0, lateTxt.length(), 0);
                     count.setText(sp);
