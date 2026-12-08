@@ -14,6 +14,11 @@ public class App extends Application {
     static synchronized void markUnlocked(long sectionId) { unlocked.add(sectionId); }
     private static synchronized void clearUnlocked() { unlocked.clear(); }
 
+    // The resumed screen's reload, so a change made from an alarm/notification (main thread) shows at once.
+    private static Runnable onDataChanged;
+    static void setOnDataChanged(Runnable r) { onDataChanged = r; }
+    static void dataChanged() { if (onDataChanged != null) onDataChanged.run(); }
+
     @Override public void onCreate() {
         super.onCreate();
         Reminders.createChannels(this);

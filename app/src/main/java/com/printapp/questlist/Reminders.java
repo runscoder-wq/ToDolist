@@ -113,6 +113,7 @@ final class Reminders {
             Task t = Db.get(c).getTask(taskId);
             if (t != null && t.doneAt == null) Db.get(c).setDone(taskId, true);
             cancel(c, taskId);
+            App.dataChanged(); // the app may be open behind a heads-up alarm and never get onResume
         }
     }
 

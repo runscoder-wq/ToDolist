@@ -63,6 +63,12 @@ public class MainActivity extends Activity {
         refreshXpBar();
         findViewById(R.id.banner).setVisibility(Reminders.allOk(this) ? View.GONE : View.VISIBLE);
         for (Task t : Db.get(this).unratedTasks()) Rating.rateAsync(this, t.id, this::refreshXpBar);
+        App.setOnDataChanged(() -> { refresh(); refreshXpBar(); });
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        App.setOnDataChanged(null);
     }
 
     void refreshXpBar() { XpBar.bind(findViewById(R.id.xp_bar), Db.get(this).totalXp(), false); }

@@ -117,6 +117,12 @@ public class SectionActivity extends Activity {
         refresh();
         lastXp = Db.get(this).totalXp();
         XpBar.bind(xpBar, lastXp, false);
+        App.setOnDataChanged(() -> { refresh(); syncXp(true); });
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        App.setOnDataChanged(null);
     }
 
     private void toggle(Task t, boolean done) {
