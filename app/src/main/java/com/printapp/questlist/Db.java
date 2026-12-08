@@ -232,6 +232,48 @@ public class Db extends SQLiteOpenHelper {
         db.delete("task", "id=? AND done_at IS NULL", arg);
     }
 
+    // ---- backup ----
+
+    public List<Section> allSections() {
+        return listSections();
+    }
+
+    /** Every row, deleted ones included, so XP survives a restore. */
+    public List<Task> allTasksForBackup() {
+        return queryTasks("1", null, "id");
+    }
+
+    /** Wipes both tables and inserts the given rows with their ids, all or nothing. */
+    public void replaceAll(List<Section> sections, List<Task> tasks) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete("task", null, null);
+            db.delete("section", null, null);
+            for (Section s : sections) {
+                ContentValues v = new ContentValues();
+                v.put("id", s.id);
+                v.put("name", s.name == null ? "" : s.name);
+                v.put("position", s.position);
+                v.put("pw_hash", s.pwHash);
+                v.put("pw_salt", s.pwSalt);
+                db.insertOrThrow("section", null, v);
+            }
+            for (Task t : tasks) {
+                ContentValues v = values(t);
+                if (t.title == null) v.put("title", "");
+                v.put("id", t.id);
+                v.put("xp", t.xp);
+                v.put("done_at", t.doneAt);
+                v.put("xp_awarded", t.xpAwarded ? 1 : 0);
+                v.put("deleted", t.deleted ? 1 : 0);
+                v.put("created_at", t.createdAt);
+                db.insertOrThrow("task", null, v);
+            }
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
+    }
+
     public int totalXp() {
         try (Cursor c = getReadableDatabase().rawQuery(
                 "SELECT COALESCE(SUM(xp), 0) FROM task WHERE xp_awarded=1", null)) {

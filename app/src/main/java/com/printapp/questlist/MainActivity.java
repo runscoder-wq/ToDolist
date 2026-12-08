@@ -76,6 +76,7 @@ public class MainActivity extends BaseActivity {
         super.onResume();
         refresh();
         refreshXpBar();
+        ((TextView) findViewById(R.id.rank_label)).setText(rankLabel(Rating.prefs(this).getString("user_name", "")));
         findViewById(R.id.banner).setVisibility(Reminders.allOk(this) ? View.GONE : View.VISIBLE);
         for (Task t : Db.get(this).unratedTasks()) Rating.rateAsync(this, t.id, this::refreshXpBar);
         App.setOnDataChanged(() -> { refresh(); refreshXpBar(); });
@@ -90,6 +91,13 @@ public class MainActivity extends BaseActivity {
         int xp = Db.get(this).totalXp();
         XpBar.bind(findViewById(R.id.xp_bar), xp, false);
         celebrateRank(xp);
+    }
+
+    /** "NEEL'S RANK", "JAMES' RANK", or "YOUR RANK" when no name is set. */
+    static String rankLabel(String name) {
+        String n = name == null ? "" : name.trim().toUpperCase(java.util.Locale.getDefault());
+        if (n.isEmpty()) return "YOUR RANK";
+        return n + (n.endsWith("S") ? "' RANK" : "'S RANK");
     }
 
     private void refresh() {

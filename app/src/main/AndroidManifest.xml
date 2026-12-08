@@ -18,6 +18,7 @@
         <activity android:name=".SectionActivity" android:exported="false" />
         <activity android:name=".TaskEditActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".KeyHelpActivity" android:exported="false" />
         <activity android:name=".AlarmActivity" android:exported="false" android:showWhenLocked="true"
             android:turnScreenOn="true" android:excludeFromRecents="true" android:taskAffinity=""
             android:launchMode="singleTask" />
