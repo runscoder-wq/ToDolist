@@ -1,4 +1,37 @@
 <resources>
+    <!-- launcher icon background only (mipmap-anydpi/icon.xml) -->
     <color name="bg">#2B2438</color>
-    <style name="App" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="Theme.QL.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="qlBg">#FFFFFF</item>
+        <item name="qlInk">#111111</item>
+        <item name="qlMuted">#444444</item>
+        <item name="qlYellow">#FFE14D</item>
+        <item name="qlHeaderHi">#FFE14D</item>
+        <item name="qlLateStroke">#E5484D</item>
+        <item name="qlLateText">#C8262B</item>
+        <item name="android:windowBackground">@color/ql_light_bg</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:textColorPrimary">#111111</item>
+        <item name="android:textColorSecondary">#444444</item>
+        <!-- ink, not yellow: yellow switches/cursors vanish on white -->
+        <item name="android:colorAccent">#111111</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.QL.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="qlBg">#121212</item>
+        <item name="qlInk">#F2F2F2</item>
+        <item name="qlMuted">#CFCFCF</item>
+        <item name="qlYellow">#FFE14D</item>
+        <item name="qlHeaderHi">#8A6D00</item>
+        <item name="qlLateStroke">#FF6B6F</item>
+        <item name="qlLateText">#FF8A8D</item>
+        <item name="android:windowBackground">@color/ql_dark_bg</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#CFCFCF</item>
+        <item name="android:colorAccent">#F2F2F2</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

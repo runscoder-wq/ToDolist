@@ -15,7 +15,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
 
-public class TaskEditActivity extends Activity {
+public class TaskEditActivity extends BaseActivity {
     private static final int AUTO = 0; // spinner position for "not picked" (new tasks only)
     private long taskId, sectionId;
     private Task task;

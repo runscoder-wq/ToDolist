@@ -12,7 +12,7 @@ import android.widget.TextView;
 import java.util.HashSet;
 import java.util.Set;
 
-public class AlarmActivity extends Activity {
+public class AlarmActivity extends BaseActivity {
     // notification ids already cleared here: NotificationManager.cancel is async, so they may still be listed
     private final Set<Integer> handled = new HashSet<>();
 

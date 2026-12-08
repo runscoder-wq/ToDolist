@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- marker band behind the lower ~55% of 24sp text; top inset is dp since XML has no percentages -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="14dp">
+        <shape><solid android:color="?attr/qlHeaderHi" /><corners android:radius="2dp" /></shape>
+    </item>
+</layer-list>

@@ -19,7 +19,7 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
 
-public class SectionActivity extends Activity {
+public class SectionActivity extends BaseActivity {
     private long sectionId;
     private ArrayAdapter<Task> adapter;
     private View xpBar;

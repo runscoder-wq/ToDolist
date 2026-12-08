@@ -2,8 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:padding="12dp">
-    <TextView android:id="@+id/xp_text" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:textSize="16sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/xp_level" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:background="@drawable/bg_badge"
+            android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+            android:textSize="12sp" android:textStyle="bold" android:textColor="?attr/qlBg" />
+        <TextView android:id="@+id/xp_rank" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:textSize="16sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
+    </LinearLayout>
     <ProgressBar android:id="@+id/xp_progress" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+        android:layout_width="match_parent" android:layout_height="14dp" android:layout_marginTop="8dp"
+        android:progressDrawable="@drawable/progress_xp" android:minHeight="14dp" android:maxHeight="14dp" android:max="1000" />
+    <TextView android:id="@+id/xp_text" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:textSize="12sp" android:textColor="?attr/qlMuted" />
 </LinearLayout>

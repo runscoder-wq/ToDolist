@@ -2,12 +2,24 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="56dp"
     android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp">
-    <TextView android:id="@+id/bar_title" android:layout_width="0dp" android:layout_weight="1"
-        android:layout_height="wrap_content" android:textSize="20sp" android:textStyle="bold"
-        android:singleLine="true" />
+    <!-- frame so the highlight hugs the title text instead of spanning the bar -->
+    <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+        <TextView android:id="@+id/bar_title" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:background="@drawable/bg_highlight"
+            android:paddingStart="2dp" android:paddingEnd="2dp"
+            android:textSize="24sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk"
+            android:singleLine="true" android:ellipsize="end" />
+    </FrameLayout>
+    <Button android:id="@+id/bar_theme" style="?android:attr/borderlessButtonStyle"
+        android:layout_width="48dp" android:layout_height="48dp" android:minWidth="48dp" android:padding="0dp"
+        android:text="&#x263E;" android:textSize="22sp" android:textColor="?attr/qlInk"
+        android:contentDescription="Switch light or dark theme" />
     <Button android:id="@+id/bar_settings" style="?android:attr/borderlessButtonStyle"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" />
+        android:layout_width="48dp" android:layout_height="48dp" android:minWidth="48dp" android:padding="0dp"
+        android:text="&#x2699;" android:textSize="22sp" android:textColor="?attr/qlInk"
+        android:contentDescription="Settings" />
     <Button android:id="@+id/bar_add" style="?android:attr/borderlessButtonStyle"
-        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+"
-        android:textSize="24sp" />
+        android:layout_width="48dp" android:layout_height="48dp" android:minWidth="48dp" android:padding="0dp"
+        android:text="+" android:textSize="28sp" android:textColor="?attr/qlInk"
+        android:contentDescription="Add" />
 </LinearLayout>

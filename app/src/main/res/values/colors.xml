@@ -1,0 +1,8 @@
+<resources>
+    <color name="prio_high">#E5484D</color>
+    <color name="prio_mid">#F5B800</color>
+    <color name="prio_low">#30A46C</color>
+    <!-- window backgrounds need a resource; must match qlBg -->
+    <color name="ql_light_bg">#FFFFFF</color>
+    <color name="ql_dark_bg">#121212</color>
+</resources>
