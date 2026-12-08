@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,6 +13,7 @@ import android.widget.Toast;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Objects;
 
 public class TaskEditActivity extends Activity {
     private static final int AUTO = 0; // spinner position for "not picked" (new tasks only)
@@ -24,9 +26,16 @@ public class TaskEditActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setContentView(R.layout.activity_task_edit);
         taskId = getIntent().getLongExtra("task_id", -1);
         sectionId = getIntent().getLongExtra("section_id", -1);
+        if (taskId >= 0) {
+            task = Db.get(this).getTask(taskId);
+            if (task == null) { finish(); return; }
+            sectionId = task.sectionId;
+        }
+        Section s = Db.get(this).getSection(sectionId);
+        if (s != null && s.isLocked()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE); // keep titles out of Recents
+        setContentView(R.layout.activity_task_edit);
         title = findViewById(R.id.title);
         notes = findViewById(R.id.notes);
         dueBtn = findViewById(R.id.due);
@@ -37,15 +46,14 @@ public class TaskEditActivity extends Activity {
         for (int d = 1; d <= 5; d++) opts[d] = d + " (" + Xp.forDifficulty(d) + " XP)";
         diff.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, opts));
 
-        if (taskId >= 0) {
-            task = Db.get(this).getTask(taskId);
-            if (task == null) { finish(); return; }
-            sectionId = task.sectionId;
+        if (task != null) {
             title.setText(task.title);
             notes.setText(task.notes);
             dueAt = task.dueAt;
             diff.setSelection(task.unrated ? AUTO : task.difficulty);
         }
+        // title, notes and difficulty restore themselves (views with ids); the due date does not
+        if (b != null) dueAt = b.getBoolean("has_due") ? b.getLong("due_at") : null;
         showDue();
         dueBtn.setOnClickListener(v -> pickDue());
         findViewById(R.id.due_clear).setOnClickListener(v -> { dueAt = null; showDue(); });
@@ -56,6 +64,12 @@ public class TaskEditActivity extends Activity {
         super.onStart();
         Section s = Db.get(this).getSection(sectionId);
         if (s != null && s.isLocked() && !App.isUnlocked(sectionId)) finish();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("has_due", dueAt != null);
+        if (dueAt != null) out.putLong("due_at", dueAt);
     }
 
     private void showDue() {
@@ -73,7 +87,8 @@ public class TaskEditActivity extends Activity {
                     r.set(Calendar.MILLISECOND, 0);
                     dueAt = r.getTimeInMillis();
                     showDue();
-                }, 18, 0, android.text.format.DateFormat.is24HourFormat(this)).show(),
+                }, dueAt != null ? c.get(Calendar.HOUR_OF_DAY) : 18, dueAt != null ? c.get(Calendar.MINUTE) : 0,
+                        android.text.format.DateFormat.is24HourFormat(this)).show(),
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
 
@@ -84,6 +99,7 @@ public class TaskEditActivity extends Activity {
         int pick = diff.getSelectedItemPosition();
         Task old = task == null ? null : db.getTask(taskId); // fresh: AI may have rated since open
         if (task != null && old == null) { finish(); return; }
+        Long prevDue = old == null ? null : old.dueAt;
         Task t = old != null ? old : new Task();
         t.sectionId = sectionId;
         t.title = name;
@@ -96,6 +112,7 @@ public class TaskEditActivity extends Activity {
         // else: existing rated task left on Auto keeps its rating
         long id;
         if (old == null) id = db.addTask(t); else { db.updateTask(t); id = t.id; }
+        if (!Objects.equals(prevDue, dueAt)) Reminders.cancel(this, id); // drop snooze + stale notifications; sync re-arms 0-3
         afterTaskChanged(id);
         if (rateIt) Rating.rateAsync(this, id, null);
         finish();

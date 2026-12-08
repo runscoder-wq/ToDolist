@@ -166,7 +166,13 @@ final class Reminders {
 
     // ---- permission checks for Settings and the home banner ----
 
-    static boolean notificationsOk(Context c) { return nm(c).areNotificationsEnabled(); }
+    static boolean notificationsOk(Context c) {
+        return nm(c).areNotificationsEnabled() && channelOn(c, ALARMS) && channelOn(c, REMINDERS);
+    }
+    private static boolean channelOn(Context c, String id) {
+        NotificationChannel ch = nm(c).getNotificationChannel(id);
+        return ch != null && ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
     static boolean exactOk(Context c) { return Build.VERSION.SDK_INT < 31 || am(c).canScheduleExactAlarms(); }
     static boolean fullScreenOk(Context c) { return Build.VERSION.SDK_INT < 34 || nm(c).canUseFullScreenIntent(); }
     static boolean allOk(Context c) { return notificationsOk(c) && exactOk(c) && fullScreenOk(c); }
