@@ -53,6 +53,34 @@ public final class BackupCodec {
         }
     }
 
+    private static final java.util.Set<String> BOOLS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "rem_day", "rem_early", "rem_due", "rem_overdue", "ai_private_locked", "asked_notif"));
+
+    /** Restore whitelist: only known keys with the type the app reads and a value it can use, so a bad file can't crash a reader. */
+    public static boolean acceptSetting(String k, Object v) {
+        if (k == null || k.startsWith("gemini_key")) return false;
+        if (BOOLS.contains(k)) return v instanceof Boolean;
+        if (v instanceof Integer) {
+            int i = (Integer) v;
+            switch (k) {
+                case "rem_early_min": return i == 15 || i == 30 || i == 60 || i == 120;
+                case "snooze_min": return i == 5 || i == 10 || i == 15;
+                case "ring_sec": return i == 60 || i == 120 || i == 300;
+                case "rem_overdue_min": case "due_default_min": return i >= 0 && i <= 1439;
+                case "last_rank": return i >= 0 && i <= 4;
+                default: return false;
+            }
+        }
+        if (!(v instanceof String)) return false;
+        String s = (String) v;
+        switch (k) {
+            case "theme": return s.equals("light") || s.equals("dark") || s.equals("auto");
+            case "user_name": return s.equals(s.trim()) && s.length() <= 40;
+            case "gemini_model": return !s.trim().isEmpty() && s.length() <= 100;
+            default: return k.matches("sort_[0-9]+") && java.util.Arrays.asList(TaskOrder.MODES).contains(s);
+        }
+    }
+
     private static String str(JSONObject o, String k) throws JSONException { return o.isNull(k) ? null : o.getString(k); }
     private static Long lng(JSONObject o, String k) throws JSONException { return o.isNull(k) ? null : o.getLong(k); }
 

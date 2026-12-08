@@ -90,4 +90,26 @@ public class BackupCodecTest {
         assertEquals("x", r.get("s"));
         assertFalse(r.containsKey("skipped"));
     }
+
+    @Test public void settingsWhitelist() {
+        assertFalse(BackupCodec.acceptSetting("rem_early_min", "60"));
+        assertFalse(BackupCodec.acceptSetting("theme", 1));
+        assertFalse(BackupCodec.acceptSetting("snooze_min", true));
+        assertFalse(BackupCodec.acceptSetting("snooze_min", 0));
+        assertFalse(BackupCodec.acceptSetting("rem_overdue_min", 99999));
+        assertFalse(BackupCodec.acceptSetting("last_rank", 5));
+        assertFalse(BackupCodec.acceptSetting("gemini_key", "AIzaX"));
+        assertFalse(BackupCodec.acceptSetting("unknown", true));
+        assertFalse(BackupCodec.acceptSetting("gemini_model", "  "));
+        assertFalse(BackupCodec.acceptSetting("user_name", "01234567890123456789012345678901234567890"));
+        assertTrue(BackupCodec.acceptSetting("rem_day", false));
+        assertTrue(BackupCodec.acceptSetting("rem_early_min", 30));
+        assertTrue(BackupCodec.acceptSetting("rem_overdue_min", 1439));
+        assertTrue(BackupCodec.acceptSetting("theme", "auto"));
+        assertTrue(BackupCodec.acceptSetting("user_name", "Neel"));
+        assertTrue(BackupCodec.acceptSetting("gemini_model", "gemini-2.5-flash"));
+        assertTrue(BackupCodec.acceptSetting("sort_12", "due"));
+        assertFalse(BackupCodec.acceptSetting("sort_12", "bogus"));
+        assertFalse(BackupCodec.acceptSetting("sort_x", "due"));
+    }
 }

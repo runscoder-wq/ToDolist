@@ -358,7 +358,7 @@ public class SettingsActivity extends BaseActivity {
                 for (Map.Entry<String, Object> s : b.settings.entrySet()) {
                     String k = s.getKey();
                     Object v = s.getValue();
-                    if (k.startsWith("gemini_key")) continue;
+                    if (!BackupCodec.acceptSetting(k, v)) continue; // whitelist: wrong types would crash every reader
                     if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
                     else if (v instanceof Integer) e.putInt(k, (Integer) v);
                     else if (v instanceof String) e.putString(k, (String) v);
@@ -368,7 +368,8 @@ public class SettingsActivity extends BaseActivity {
             } catch (RuntimeException ex) {
                 ok = false;
             }
-            Reminders.rescheduleAll(app); // on failure this puts back the alarms cancelled above
+            // on failure this puts back the alarms cancelled above; never let it kill the process
+            try { Reminders.rescheduleAll(app); } catch (RuntimeException ignored) { }
             boolean done = ok;
             runOnUiThread(() -> {
                 toast(done ? "Restored" : "Couldn't restore. Nothing was changed.");
