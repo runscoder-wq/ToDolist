@@ -6,4 +6,5 @@
     <attr name="qlHeaderHi" format="color" />
     <attr name="qlLateStroke" format="color" />
     <attr name="qlLateText" format="color" />
+    <attr name="qlOnYellow" format="color" />
 </resources>

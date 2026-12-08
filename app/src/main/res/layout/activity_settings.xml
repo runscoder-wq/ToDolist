@@ -20,7 +20,7 @@
     <Button android:id="@+id/save" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="SAVE"
         android:minHeight="52dp" android:stateListAnimator="@null" android:background="@drawable/bg_button_primary"
-        android:textSize="16sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
+        android:textSize="16sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlOnYellow" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="24dp" android:text="ALARMS" android:textSize="13sp"
         android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />

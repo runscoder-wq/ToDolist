@@ -71,7 +71,7 @@ public class AlarmActivity extends BaseActivity {
             btn.setStateListAnimator(null);
             btn.setTextSize(16);
             btn.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
-            btn.setTextColor(ink);
+            btn.setTextColor(Reminders.DONE.equals(a[0]) ? Look.color(this, R.attr.qlOnYellow) : ink);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
             lp.topMargin = dp(12);
             box.addView(btn, lp);
