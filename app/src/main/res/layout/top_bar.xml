@@ -3,6 +3,10 @@
     android:layout_width="match_parent" android:layout_height="56dp"
     android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp">
     <!-- frame so the highlight hugs the title text instead of spanning the bar -->
+    <Button android:id="@+id/bar_back" style="?android:attr/borderlessButtonStyle"
+        android:layout_width="48dp" android:layout_height="48dp" android:minWidth="48dp" android:padding="0dp"
+        android:layout_marginStart="-16dp" android:text="&#x2039;" android:textSize="28sp" android:textColor="?attr/qlInk"
+        android:contentDescription="Back" android:visibility="gone" />
     <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
         <TextView android:id="@+id/bar_title" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:background="@drawable/bg_highlight"
