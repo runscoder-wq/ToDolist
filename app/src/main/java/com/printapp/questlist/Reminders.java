@@ -20,20 +20,39 @@ final class Reminders {
 
     private Reminders() {}
 
-    /** Slots 0 (24h before), 1 (1h before), 2 (at due) whose trigger is after now. */
-    static List<long[]> slots(long dueAt, long now) {
+    static final class Config {
+        static final Config DEFAULT = new Config(true, true, true, true, 60, 540, 10, 120);
+        public final boolean day, early, due, overdue;
+        public final int earlyMin, overdueMin, snoozeMin, ringSec;
+        Config(boolean day, boolean early, boolean due, boolean overdue, int earlyMin, int overdueMin, int snoozeMin, int ringSec) {
+            this.day = day; this.early = early; this.due = due; this.overdue = overdue;
+            this.earlyMin = earlyMin; this.overdueMin = overdueMin; this.snoozeMin = snoozeMin; this.ringSec = ringSec;
+        }
+    }
+
+    static Config config(Context c) {
+        android.content.SharedPreferences p = Rating.prefs(c);
+        return new Config(p.getBoolean("rem_day", true), p.getBoolean("rem_early", true), p.getBoolean("rem_due", true),
+                p.getBoolean("rem_overdue", true), p.getInt("rem_early_min", 60), p.getInt("rem_overdue_min", 540),
+                p.getInt("snooze_min", 10), p.getInt("ring_sec", 120));
+    }
+
+    /** Enabled slots 0 (24h before), 1 (earlyMin before), 2 (at due) whose trigger is after now. */
+    static List<long[]> slots(long dueAt, long now, Config cfg) {
         List<long[]> out = new ArrayList<>();
-        long[] at = {dueAt - 24 * H, dueAt - H, dueAt};
-        for (int i = 0; i < 3; i++) if (at[i] > now) out.add(new long[] {i, at[i]});
+        long[] at = {dueAt - 24 * H, dueAt - cfg.earlyMin * 60_000L, dueAt};
+        boolean[] on = {cfg.day, cfg.early, cfg.due};
+        for (int i = 0; i < 3; i++) if (on[i] && at[i] > now) out.add(new long[] {i, at[i]});
         return out;
     }
 
     static int requestCode(long taskId, int slot) { return (int) (taskId * 10 + slot); }
 
-    static long nextOverdue(long now, ZoneId zone) {
+    static long nextOverdue(long now, ZoneId zone, int minuteOfDay) {
+        java.time.LocalTime lt = java.time.LocalTime.of(minuteOfDay / 60, minuteOfDay % 60);
         ZonedDateTime t = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), zone)
-                .toLocalDate().atTime(9, 0).atZone(zone);
-        if (t.toInstant().toEpochMilli() <= now) t = t.toLocalDate().plusDays(1).atTime(9, 0).atZone(zone);
+                .toLocalDate().atTime(lt).atZone(zone);
+        if (t.toInstant().toEpochMilli() <= now) t = t.toLocalDate().plusDays(1).atTime(lt).atZone(zone);
         return t.toInstant().toEpochMilli();
     }
 
@@ -63,8 +82,9 @@ final class Reminders {
         for (int s = 0; s < SNOOZE_SLOT; s++) am(c).cancel(alarmPi(c, t.id, s));
         if (t.deleted || t.doneAt != null || t.dueAt == null) return;
         long now = System.currentTimeMillis();
-        for (long[] s : slots(t.dueAt, now)) set(c, t.id, (int) s[0], s[1]);
-        if (t.dueAt <= now) set(c, t.id, 3, nextOverdue(now, ZoneId.systemDefault()));
+        Config cfg = config(c);
+        for (long[] s : slots(t.dueAt, now, cfg)) set(c, t.id, (int) s[0], s[1]);
+        if (cfg.overdue && t.dueAt <= now) set(c, t.id, 3, nextOverdue(now, ZoneId.systemDefault(), cfg.overdueMin));
     }
 
     static void cancel(Context c, long taskId) {
@@ -108,7 +128,7 @@ final class Reminders {
     /** Dismiss / snooze / done, shared by the notification actions and AlarmActivity. */
     static void act(Context c, String action, long taskId) {
         nm(c).cancel(requestCode(taskId, 2)); // stops the ringing
-        if (SNOOZE.equals(action)) set(c, taskId, SNOOZE_SLOT, System.currentTimeMillis() + 10 * 60_000L);
+        if (SNOOZE.equals(action)) set(c, taskId, SNOOZE_SLOT, System.currentTimeMillis() + config(c).snoozeMin * 60_000L);
         else if (DONE.equals(action)) {
             Task t = Db.get(c).getTask(taskId);
             if (t != null && t.doneAt == null) Db.get(c).setDone(taskId, true);
@@ -133,8 +153,9 @@ final class Reminders {
         nm(c).notify(requestCode(t.id, slot), n);
     }
 
-    /** Slot 1/2/4 alarm: loops the alarm sound until dismissed or 2 min pass. */
+    /** Slot 1/2/4 alarm: loops the alarm sound until dismissed or ringSec pass. */
     static void ring(Context c, Task t, boolean locked) {
+        Config cfg = config(c);
         PendingIntent show = PendingIntent.getActivity(c, requestCode(t.id, 2),
                 new Intent(c, AlarmActivity.class).putExtra("task_id", t.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -143,10 +164,10 @@ final class Reminders {
                 .setContentTitle(displayTitle(t.title, locked))
                 .setContentText("Due " + when(t.dueAt))
                 .setCategory(Notification.CATEGORY_ALARM)
-                .setOngoing(true).setTimeoutAfter(120_000)
+                .setOngoing(true).setTimeoutAfter(cfg.ringSec * 1000L)
                 .setFullScreenIntent(show, true).setContentIntent(show)
                 .addAction(action(c, t.id, DISMISS, "Dismiss", 5))
-                .addAction(action(c, t.id, SNOOZE, "Snooze 10 min", 6))
+                .addAction(action(c, t.id, SNOOZE, "Snooze " + cfg.snoozeMin + " min", 6))
                 .addAction(action(c, t.id, DONE, "Mark done", 7)).build();
         n.flags |= Notification.FLAG_INSISTENT;
         nm(c).notify(requestCode(t.id, 2), n);
