@@ -3,7 +3,8 @@ package com.printapp.questlist;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,11 +12,14 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -48,8 +52,14 @@ public class SectionActivity extends BaseActivity {
             @Override public View getView(int pos, View v, ViewGroup parent) {
                 Task t = getItem(pos);
                 if (t == DONE_HEADER) {
-                    if (v == null) v = LayoutInflater.from(getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
-                    ((TextView) v).setText("Done (" + doneCount + ") " + (showDone ? "\u25be" : "\u25b8"));
+                    if (v == null) {
+                        TextView h = (TextView) LayoutInflater.from(getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
+                        h.setTextSize(12);
+                        h.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
+                        h.setTextColor(Look.color(SectionActivity.this, R.attr.qlMuted));
+                        v = h;
+                    }
+                    ((TextView) v).setText("DONE (" + doneCount + ") " + (showDone ? "\u25be" : "\u25b8"));
                     return v;
                 }
                 if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_task, parent, false);
@@ -60,20 +70,26 @@ public class SectionActivity extends BaseActivity {
                     if (checked == (t.doneAt != null)) return;
                     toggle(t, checked);
                 });
+                long now = System.currentTimeMillis();
+                boolean late = TaskOrder.isLate(t, now); // false for done tasks
+                boolean done = t.doneAt != null;
+                v.setBackgroundResource(late ? R.drawable.bg_card_late : R.drawable.bg_card);
+                v.findViewById(R.id.late_tag).setVisibility(late ? View.VISIBLE : View.GONE);
+                v.findViewById(R.id.dot).setBackgroundTintList(
+                        ColorStateList.valueOf(Look.priorityColor(SectionActivity.this, t.priority)));
                 TextView title = v.findViewById(R.id.title);
                 title.setText(t.title);
-                title.setPaintFlags(t.doneAt != null
+                title.setTextColor(Look.color(SectionActivity.this, done ? R.attr.qlMuted : R.attr.qlInk));
+                title.setPaintFlags(done
                         ? title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
                         : title.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
-                TextView due = v.findViewById(R.id.due);
-                if (t.dueAt == null) due.setVisibility(View.GONE);
-                else {
-                    due.setVisibility(View.VISIBLE);
-                    due.setText(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t.dueAt)));
-                    due.setTextColor(t.doneAt == null && t.dueAt < System.currentTimeMillis()
-                            ? Color.RED : title.getTextColors().getDefaultColor());
-                }
-                ((TextView) v.findViewById(R.id.badge)).setText(t.unrated ? "?" : "+" + t.xp + " XP");
+                String xp = t.unrated ? "?" : "+" + t.xp + " XP";
+                String date = t.dueAt == null ? null
+                        : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t.dueAt));
+                TextView meta = v.findViewById(R.id.meta);
+                meta.setText(late ? TaskOrder.lateLabel(t.dueAt, now) + " \u00b7 " + date
+                        : date == null ? xp : date + " \u00b7 " + xp);
+                meta.setTextColor(Look.color(SectionActivity.this, late ? R.attr.qlLateText : R.attr.qlMuted));
                 return v;
             }
         };
@@ -97,6 +113,35 @@ public class SectionActivity extends BaseActivity {
             return true;
         });
         findViewById(R.id.bar_add).setOnClickListener(v -> edit(-1));
+        TextView chip = findViewById(R.id.sort_chip);
+        chip.setVisibility(View.VISIBLE);
+        chip.setOnClickListener(this::showSortMenu);
+    }
+
+    private String sortMode() { return Rating.prefs(this).getString("sort_" + sectionId, "priority"); }
+
+    private void showSortMenu(View anchor) {
+        LinearLayout panel = (LinearLayout) LayoutInflater.from(this).inflate(R.layout.popup_sort, null);
+        PopupWindow pop = new PopupWindow(panel, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        String current = sortMode();
+        int pad = Math.round(14 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < TaskOrder.MODES.length; i++) {
+            String mode = TaskOrder.MODES[i];
+            boolean on = mode.equals(current);
+            TextView o = new TextView(this);
+            o.setText((on ? "\u2713  " : "     ") + TaskOrder.LABELS[i]);
+            o.setTextSize(15);
+            o.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
+            o.setTextColor(Look.color(this, R.attr.qlInk));
+            o.setPadding(pad, pad * 3 / 4, pad, pad * 3 / 4);
+            o.setOnClickListener(x -> {
+                Rating.prefs(this).edit().putString("sort_" + sectionId, mode).apply();
+                pop.dismiss();
+                refresh();
+            });
+            panel.addView(o, i); // above the footer
+        }
+        pop.showAsDropDown(anchor);
     }
 
     private void edit(long taskId) {
@@ -134,8 +179,12 @@ public class SectionActivity extends BaseActivity {
 
     private void syncXp(boolean animate) {
         int now = Db.get(this).totalXp();
-        if (Xp.levelOf(now).level > Xp.levelOf(lastXp).level) {
-            Toast.makeText(this, "Level up!", Toast.LENGTH_SHORT).show();
+        int before = Xp.levelOf(lastXp).level, after = Xp.levelOf(now).level;
+        if (after > before) {
+            String rank = Xp.rankOf(after);
+            if (!rank.equals(Xp.rankOf(before))) {
+                new AlertDialog.Builder(this).setTitle("New rank: " + rank + "!").setPositiveButton("OK", null).show();
+            } else Toast.makeText(this, "Level up!", Toast.LENGTH_SHORT).show();
             ((ProgressBar) xpBar.findViewById(R.id.xp_progress)).setProgress(0); // fill up from empty, not backwards
         }
         lastXp = now;
@@ -143,14 +192,17 @@ public class SectionActivity extends BaseActivity {
     }
 
     private void refresh() {
+        String mode = sortMode();
+        String label = TaskOrder.LABELS[0]; // arrange treats unknown modes as priority too
+        for (int i = 0; i < TaskOrder.MODES.length; i++) if (TaskOrder.MODES[i].equals(mode)) label = TaskOrder.LABELS[i];
+        ((TextView) findViewById(R.id.sort_chip)).setText(label + "  \u25be");
         adapter.clear();
-        List<Task> all = Db.get(this).listTasks(sectionId); // open first, then done
-        doneCount = 0;
-        for (Task t : all) if (t.doneAt != null) doneCount++;
-        int open = all.size() - doneCount;
-        adapter.addAll(all.subList(0, open));
+        List<Task> open = new ArrayList<>(), done = new ArrayList<>();
+        for (Task t : Db.get(this).listTasks(sectionId)) (t.doneAt == null ? open : done).add(t); // done keeps Db order
+        doneCount = done.size();
+        adapter.addAll(TaskOrder.arrange(open, mode, System.currentTimeMillis()));
         if (doneCount > 0) adapter.add(DONE_HEADER);
-        if (showDone) adapter.addAll(all.subList(open, all.size()));
+        if (showDone) adapter.addAll(done);
     }
 
     private void afterTaskChanged(long taskId) { Reminders.sync(this, taskId); }

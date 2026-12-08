@@ -8,9 +8,19 @@
         android:layout_height="wrap_content" android:padding="12dp" android:background="#C62828"
         android:textColor="#FFFFFF" android:text="Alarms may not work — tap to fix"
         android:visibility="gone" />
+    <!-- shown by SectionActivity only -->
+    <TextView android:id="@+id/sort_chip" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_chip" android:minHeight="36dp" android:gravity="center_vertical"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/qlInk"
+        android:visibility="gone" />
     <ListView android:id="@+id/list" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" />
+        android:layout_height="0dp" android:layout_weight="1"
+        android:divider="@null" android:dividerHeight="12dp"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="4dp" android:paddingBottom="14dp"
+        android:clipToPadding="false" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:padding="24dp" android:gravity="center"
-        android:visibility="gone" />
+        android:textColor="?attr/qlMuted" android:visibility="gone" />
 </LinearLayout>
