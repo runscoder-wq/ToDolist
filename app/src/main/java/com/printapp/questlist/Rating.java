@@ -1,0 +1,42 @@
+package com.printapp.questlist;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+
+final class Rating {
+    private Rating() {}
+
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
+
+    static String model(Context c) {
+        String m = prefs(c).getString("gemini_model", "");
+        return m == null || m.trim().isEmpty() ? Gemini.DEFAULT_MODEL : m.trim();
+    }
+
+    static boolean hasNetwork(Context c) {
+        ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
+        return cm != null && cm.getActiveNetwork() != null;
+    }
+
+    /** Rates the task on a new thread; applies only if it is still unrated. onDone runs on the UI thread. */
+    static void rateAsync(Activity a, long taskId, Runnable onDone) {
+        String key = prefs(a).getString("gemini_key", "");
+        if (key == null || key.trim().isEmpty() || !hasNetwork(a)) return;
+        String model = model(a);
+        new Thread(() -> {
+            Db db = Db.get(a);
+            Task t = db.getTask(taskId);
+            if (t == null || !t.unrated) return;
+            int d = Gemini.rate(key.trim(), model, t.title, t.notes == null ? "" : t.notes);
+            if (d < 1 || d > 5) return;
+            Task fresh = db.getTask(taskId); // user may have edited meanwhile
+            if (fresh == null || !fresh.unrated) return;
+            fresh.difficulty = d;
+            fresh.unrated = false;
+            db.updateTask(fresh);
+            a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed() && onDone != null) onDone.run(); });
+        }).start();
+    }
+}
