@@ -112,7 +112,9 @@ public class Db extends SQLiteOpenHelper {
         String[] arg = {String.valueOf(id)};
         db.beginTransaction();
         try {
-            db.delete("task", "section_id=?", arg);
+            // done tasks stay as hidden, wiped rows so their XP is kept
+            db.execSQL("UPDATE task SET deleted=1, title='', notes='' WHERE section_id=? AND done_at IS NOT NULL", arg);
+            db.delete("task", "section_id=? AND done_at IS NULL", arg);
             db.delete("section", "id=?", arg);
             db.setTransactionSuccessful();
         } finally { db.endTransaction(); }

@@ -8,26 +8,33 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
 
 public class SectionActivity extends Activity {
     private long sectionId;
     private ArrayAdapter<Task> adapter;
     private View xpBar;
     private int lastXp;
+    private static final Task DONE_HEADER = new Task(); // sentinel row for the "Done (N)" toggle
+    private boolean showDone;
+    private int doneCount;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        setContentView(R.layout.activity_list);
         sectionId = getIntent().getLongExtra("section_id", -1);
         Section s = Db.get(this).getSection(sectionId);
         if (s == null) { finish(); return; }
+        if (s.isLocked()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE); // keep titles out of Recents
+        setContentView(R.layout.activity_list);
         ((TextView) findViewById(R.id.bar_title)).setText(s.name);
         findViewById(R.id.bar_settings).setVisibility(View.GONE);
         TextView empty = findViewById(R.id.empty);
@@ -36,9 +43,16 @@ public class SectionActivity extends Activity {
         ListView list = findViewById(R.id.list);
         list.setEmptyView(empty);
         adapter = new ArrayAdapter<Task>(this, 0) {
+            @Override public int getViewTypeCount() { return 2; }
+            @Override public int getItemViewType(int pos) { return getItem(pos) == DONE_HEADER ? 1 : 0; }
             @Override public View getView(int pos, View v, ViewGroup parent) {
-                if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_task, parent, false);
                 Task t = getItem(pos);
+                if (t == DONE_HEADER) {
+                    if (v == null) v = LayoutInflater.from(getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
+                    ((TextView) v).setText("Done (" + doneCount + ") " + (showDone ? "\u25be" : "\u25b8"));
+                    return v;
+                }
+                if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_task, parent, false);
                 CheckBox cb = v.findViewById(R.id.check);
                 cb.setOnCheckedChangeListener(null); // avoid firing from recycled state
                 cb.setChecked(t.doneAt != null);
@@ -64,9 +78,14 @@ public class SectionActivity extends Activity {
             }
         };
         list.setAdapter(adapter);
-        list.setOnItemClickListener((p, v, pos, id) -> edit(adapter.getItem(pos).id));
+        list.setOnItemClickListener((p, v, pos, id) -> {
+            Task t = adapter.getItem(pos);
+            if (t == DONE_HEADER) { showDone = !showDone; refresh(); }
+            else edit(t.id);
+        });
         list.setOnItemLongClickListener((p, v, pos, id) -> {
             Task t = adapter.getItem(pos);
+            if (t == DONE_HEADER) return false;
             new AlertDialog.Builder(this).setTitle("Delete \"" + t.title + "\"?")
                     .setPositiveButton("Delete", (d, w) -> {
                         Db.get(this).deleteTask(t.id);
@@ -109,15 +128,23 @@ public class SectionActivity extends Activity {
 
     private void syncXp(boolean animate) {
         int now = Db.get(this).totalXp();
-        if (Xp.levelOf(now).level > Xp.levelOf(lastXp).level)
+        if (Xp.levelOf(now).level > Xp.levelOf(lastXp).level) {
             Toast.makeText(this, "Level up!", Toast.LENGTH_SHORT).show();
+            ((ProgressBar) xpBar.findViewById(R.id.xp_progress)).setProgress(0); // fill up from empty, not backwards
+        }
         lastXp = now;
         XpBar.bind(xpBar, now, animate);
     }
 
     private void refresh() {
         adapter.clear();
-        adapter.addAll(Db.get(this).listTasks(sectionId));
+        List<Task> all = Db.get(this).listTasks(sectionId); // open first, then done
+        doneCount = 0;
+        for (Task t : all) if (t.doneAt != null) doneCount++;
+        int open = all.size() - doneCount;
+        adapter.addAll(all.subList(0, open));
+        if (doneCount > 0) adapter.add(DONE_HEADER);
+        if (showDone) adapter.addAll(all.subList(open, all.size()));
     }
 
     private void afterTaskChanged(long taskId) { Reminders.sync(this, taskId); }

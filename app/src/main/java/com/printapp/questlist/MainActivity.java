@@ -164,8 +164,8 @@ public class MainActivity extends Activity {
             case 3: db.moveSection(s.id, 1); refresh(); break;
             case 4:
                 new AlertDialog.Builder(this).setTitle("Delete \"" + s.name + "\"?")
-                        .setMessage(s.isLocked() ? "This section is locked, but deleting it needs no password. All its tasks will be wiped."
-                                : "Its tasks are removed too.")
+                        .setMessage(s.isLocked() ? "This section is locked, but deleting it needs no password. All its tasks will be deleted. Earned XP is kept."
+                                : "Its tasks are deleted too. Earned XP is kept.")
                         .setPositiveButton("Delete", (d, w) -> {
                             for (Task t : db.listTasks(s.id)) Reminders.cancel(this, t.id);
                             db.deleteSection(s.id); refresh(); refreshXpBar(); })
