@@ -18,7 +18,7 @@ public class App extends Application {
         super.onCreate();
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(Activity a) { started++; }
-            @Override public void onActivityStopped(Activity a) { if (--started == 0) clearUnlocked(); }
+            @Override public void onActivityStopped(Activity a) { if (--started == 0 && !a.isChangingConfigurations()) clearUnlocked(); }
             @Override public void onActivityCreated(Activity a, Bundle b) {}
             @Override public void onActivityResumed(Activity a) {}
             @Override public void onActivityPaused(Activity a) {}

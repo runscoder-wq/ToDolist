@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
                     new Thread(() -> {
                         boolean ok = Lock.verify(pw, s.pwSalt, s.pwHash);
                         runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
                             if (ok) onOk.run();
                             else Toast.makeText(this, "Wrong password", Toast.LENGTH_SHORT).show();
                         });
@@ -121,6 +122,7 @@ public class MainActivity extends Activity {
                     new Thread(() -> {
                         String salt = Lock.newSalt(), hash = Lock.hash(p1, salt);
                         runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
                             Db.get(this).setSectionLock(s.id, hash, salt);
                             refresh();
                             afterLockChanged();
