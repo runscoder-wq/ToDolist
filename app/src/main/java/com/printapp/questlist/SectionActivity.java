@@ -31,6 +31,7 @@ public class SectionActivity extends BaseActivity {
     private static final Task DONE_HEADER = new Task(); // sentinel row for the "Done (N)" toggle
     private boolean showDone;
     private int doneCount;
+    private PopupWindow sortPop; // dismissed in onPause so rotation/lock-gate finish() cannot leak it
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -122,7 +123,7 @@ public class SectionActivity extends BaseActivity {
 
     private void showSortMenu(View anchor) {
         LinearLayout panel = (LinearLayout) LayoutInflater.from(this).inflate(R.layout.popup_sort, null);
-        PopupWindow pop = new PopupWindow(panel, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        PopupWindow pop = sortPop = new PopupWindow(panel, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         String current = sortMode();
         int pad = Math.round(14 * getResources().getDisplayMetrics().density);
         for (int i = 0; i < TaskOrder.MODES.length; i++) {
@@ -168,6 +169,7 @@ public class SectionActivity extends BaseActivity {
     @Override protected void onPause() {
         super.onPause();
         App.setOnDataChanged(null);
+        if (sortPop != null) sortPop.dismiss();
     }
 
     private void toggle(Task t, boolean done) {
