@@ -4,6 +4,10 @@
     android:orientation="vertical" android:fitsSystemWindows="true">
     <include layout="@layout/top_bar" />
     <include android:id="@+id/xp_bar" layout="@layout/xp_bar" />
+    <TextView android:id="@+id/banner" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="12dp" android:background="#C62828"
+        android:textColor="#FFFFFF" android:text="Alarms may not work — tap to fix"
+        android:visibility="gone" />
     <ListView android:id="@+id/list" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent"

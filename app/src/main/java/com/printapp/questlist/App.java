@@ -16,6 +16,7 @@ public class App extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        Reminders.createChannels(this);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(Activity a) { started++; }
             @Override public void onActivityStopped(Activity a) { if (--started == 0 && !a.isChangingConfigurations()) clearUnlocked(); }

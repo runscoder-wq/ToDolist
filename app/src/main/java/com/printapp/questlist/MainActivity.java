@@ -49,12 +49,19 @@ public class MainActivity extends Activity {
         registerForContextMenu(list);
         findViewById(R.id.bar_add).setOnClickListener(v -> nameDialog("New section", "", this::addSection));
         findViewById(R.id.bar_settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.banner).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        Reminders.rescheduleAll(this);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !Rating.prefs(this).getBoolean("asked_notif", false)) {
+            Rating.prefs(this).edit().putBoolean("asked_notif", true).apply();
+            requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
     }
 
     @Override protected void onResume() {
         super.onResume();
         refresh();
         refreshXpBar();
+        findViewById(R.id.banner).setVisibility(Reminders.allOk(this) ? View.GONE : View.VISIBLE);
         for (Task t : Db.get(this).unratedTasks()) Rating.rateAsync(this, t.id, this::refreshXpBar);
     }
 
@@ -81,7 +88,12 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Cancel", null).show();
     }
 
-    private void afterLockChanged() {}
+    /** Posted notifications may show the old title, so clear them, then reschedule with the new lock state. */
+    private void afterLockChanged(Section s) { // may run after this activity died, so use the app context
+        android.content.Context c = getApplicationContext();
+        for (Task t : Db.get(c).listTasks(s.id)) Reminders.cancelNotifications(c, t.id);
+        Reminders.rescheduleAll(c);
+    }
 
     private static EditText pwField(android.content.Context c, String hint) {
         EditText e = new EditText(c);
@@ -122,9 +134,9 @@ public class MainActivity extends Activity {
                         String salt = Lock.newSalt(), hash = Lock.hash(p1, salt);
                         runOnUiThread(() -> {
                             Db.get(getApplicationContext()).setSectionLock(s.id, hash, salt);
+                            afterLockChanged(s);
                             if (isFinishing() || isDestroyed()) return;
                             refresh();
-                            afterLockChanged();
                         });
                     }).start();
                 })
@@ -154,12 +166,14 @@ public class MainActivity extends Activity {
                 new AlertDialog.Builder(this).setTitle("Delete \"" + s.name + "\"?")
                         .setMessage(s.isLocked() ? "This section is locked, but deleting it needs no password. All its tasks will be wiped."
                                 : "Its tasks are removed too.")
-                        .setPositiveButton("Delete", (d, w) -> { db.deleteSection(s.id); refresh(); refreshXpBar(); })
+                        .setPositiveButton("Delete", (d, w) -> {
+                            for (Task t : db.listTasks(s.id)) Reminders.cancel(this, t.id);
+                            db.deleteSection(s.id); refresh(); refreshXpBar(); })
                         .setNegativeButton("Cancel", null).show();
                 break;
             case 5: newPasswordDialog(s, "Lock \"" + s.name + "\""); break;
             case 6: askPassword(s, () -> { if (!isFinishing() && !isDestroyed()) newPasswordDialog(s, "New password"); }); break;
-            case 7: askPassword(s, () -> { Db.get(getApplicationContext()).setSectionLock(s.id, null, null); if (isFinishing() || isDestroyed()) return; refresh(); afterLockChanged(); }); break;
+            case 7: askPassword(s, () -> { Db.get(getApplicationContext()).setSectionLock(s.id, null, null); afterLockChanged(s); if (isFinishing() || isDestroyed()) return; refresh(); }); break;
             default: return false;
         }
         return true;

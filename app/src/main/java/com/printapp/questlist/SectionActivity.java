@@ -120,6 +120,5 @@ public class SectionActivity extends Activity {
         adapter.addAll(Db.get(this).listTasks(sectionId));
     }
 
-    /** Task 8 hooks reminder scheduling here. */
-    private void afterTaskChanged(long taskId) {}
+    private void afterTaskChanged(long taskId) { Reminders.sync(this, taskId); }
 }

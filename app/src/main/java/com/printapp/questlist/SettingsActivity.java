@@ -1,8 +1,13 @@
 package com.printapp.questlist;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
@@ -19,5 +24,28 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        Uri pkg = Uri.parse("package:" + getPackageName());
+        row(R.id.perm_notif, "Notifications", Reminders.notificationsOk(this),
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        row(R.id.perm_exact, "Exact alarms", Reminders.exactOk(this),
+                new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg));
+        row(R.id.perm_full, "Full-screen alerts", Reminders.fullScreenOk(this),
+                new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg));
+    }
+
+    private void row(int id, String label, boolean ok, Intent fix) {
+        TextView v = findViewById(id);
+        v.setText(label + ": " + (ok ? "OK" : "Fix"));
+        v.setTextColor(ok ? ((TextView) findViewById(R.id.save)).getTextColors().getDefaultColor() : Color.RED);
+        v.setOnClickListener(ok ? null : x -> {
+            try { startActivity(fix); } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, "Open system settings to fix this", Toast.LENGTH_SHORT).show();
+            }
+        });
+        v.setClickable(!ok);
     }
 }

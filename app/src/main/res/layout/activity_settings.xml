@@ -12,4 +12,12 @@
         android:layout_height="wrap_content" android:inputType="text" />
     <Button android:id="@+id/save" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Save" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="24dp" android:text="Alarms" android:textStyle="bold" />
+    <TextView android:id="@+id/perm_notif" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingTop="12dp" android:paddingBottom="12dp" />
+    <TextView android:id="@+id/perm_exact" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingTop="12dp" android:paddingBottom="12dp" />
+    <TextView android:id="@+id/perm_full" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingTop="12dp" android:paddingBottom="12dp" />
 </LinearLayout>

@@ -101,6 +101,5 @@ public class TaskEditActivity extends Activity {
         finish();
     }
 
-    /** Task 8 hooks reminder scheduling here. */
-    private void afterTaskChanged(long taskId) {}
+    private void afterTaskChanged(long taskId) { Reminders.sync(this, taskId); }
 }
