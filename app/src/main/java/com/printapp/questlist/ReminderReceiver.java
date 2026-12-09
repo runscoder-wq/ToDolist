@@ -17,6 +17,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         long now = System.currentTimeMillis();
         if (slot == 0 || slot == 3) Reminders.post(c, t, locked, slot);
         else Reminders.ring(c, t, locked);
-        if (slot == 2 || slot == 3) Reminders.set(c, id, 3, Reminders.nextOverdue(now, ZoneId.systemDefault()));
+        long od = Reminders.overdueAt(t.dueAt, now, ZoneId.systemDefault(), Reminders.config(c));
+        if (od >= 0 && (slot == 2 || slot == 3)) Reminders.set(c, id, 3, od);
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the screen underneath while a new one slides in -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="200" android:interpolator="@android:interpolator/decelerate_quad"
+    android:fromAlpha="1" android:toAlpha="0.9" />

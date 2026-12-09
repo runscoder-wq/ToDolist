@@ -1,4 +1,115 @@
 <resources>
+    <!-- launcher icon background only (mipmap-anydpi/icon.xml) -->
     <color name="bg">#2B2438</color>
-    <style name="App" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="Theme.QL.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="qlBg">#FFFFFF</item>
+        <item name="qlInk">#111111</item>
+        <item name="qlMuted">#444444</item>
+        <item name="qlYellow">#FFE14D</item>
+        <item name="qlHeaderHi">#FFE14D</item>
+        <item name="qlLateStroke">#E5484D</item>
+        <item name="qlLateText">#C8262B</item>
+        <item name="qlOnYellow">#111111</item>
+        <item name="android:windowBackground">@color/ql_light_bg</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+        <item name="android:textColorPrimary">#111111</item>
+        <item name="android:textColorSecondary">#444444</item>
+        <!-- ink, not yellow: yellow switches/cursors vanish on white -->
+        <item name="android:colorAccent">#111111</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/QL.ScreenAnim</item>
+        <item name="android:alertDialogTheme">@style/QL.Dialog</item>
+    </style>
+    <style name="Theme.QL.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="qlBg">#121212</item>
+        <item name="qlInk">#F2F2F2</item>
+        <item name="qlMuted">#CFCFCF</item>
+        <item name="qlYellow">#FFE14D</item>
+        <item name="qlHeaderHi">#8A6D00</item>
+        <item name="qlLateStroke">#FF6B6F</item>
+        <item name="qlLateText">#FF8A8D</item>
+        <item name="qlOnYellow">#111111</item>
+        <item name="android:windowBackground">@color/ql_dark_bg</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#CFCFCF</item>
+        <item name="android:colorAccent">#F2F2F2</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/QL.ScreenAnim</item>
+        <item name="android:alertDialogTheme">@style/QL.Dialog</item>
+    </style>
+    <!-- Settings page parts -->
+    <style name="QL.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <!-- end/bottom 4dp larger: bg_card's offset shadow takes that strip -->
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+    <style name="QL.CardTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">?attr/qlMuted</item>
+    </style>
+    <style name="QL.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+    <style name="QL.Label" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/qlInk</item>
+    </style>
+    <style name="QL.Chip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:stateListAnimator">@animator/press_sink</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/qlInk</item>
+    </style>
+    <style name="QL.Switch" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:switchMinWidth">44dp</item>
+        <item name="android:background">@null</item>
+    </style>
+    <style name="QL.Button" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textColor">?attr/qlInk</item>
+    </style>
 </resources>

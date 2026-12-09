@@ -13,8 +13,7 @@ final class Rating {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
 
     static String model(Context c) {
-        String m = prefs(c).getString("gemini_model", "");
-        return m == null || m.trim().isEmpty() ? Gemini.DEFAULT_MODEL : m.trim();
+        return Gemini.effectiveModel(prefs(c).getString("gemini_model", ""));
     }
 
     static boolean hasNetwork(Context c) {
@@ -32,11 +31,14 @@ final class Rating {
             Db db = Db.get(a);
             Task t = db.getTask(taskId);
             if (t == null || !t.unrated) return;
-            int d = Gemini.rate(key.trim(), model, t.title, t.notes == null ? "" : t.notes);
-            if (d < 1 || d > 5) return;
+            if (prefs(a).getBoolean("ai_private_locked", true) && Reminders.locked(db, t)) return; // never send locked tasks to Gemini
+            int[] r = Gemini.rate(key.trim(), model, t.title, t.notes == null ? "" : t.notes,
+                    t.dueAt, System.currentTimeMillis());
+            if (r == null) return;
             Task fresh = db.getTask(taskId); // user may have edited meanwhile
             if (fresh == null || !fresh.unrated) return;
-            fresh.difficulty = d;
+            fresh.difficulty = r[0];
+            fresh.priority = r[1];
             fresh.unrated = false;
             db.updateTask(fresh);
             a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed() && onDone != null) onDone.run(); });

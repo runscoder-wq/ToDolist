@@ -4,13 +4,20 @@
     android:orientation="vertical" android:fitsSystemWindows="true">
     <include layout="@layout/top_bar" />
     <include android:id="@+id/xp_bar" layout="@layout/xp_bar" />
-    <TextView android:id="@+id/banner" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:padding="12dp" android:background="#C62828"
-        android:textColor="#FFFFFF" android:text="Alarms may not work — tap to fix"
+    <!-- shown by SectionActivity only -->
+    <TextView android:id="@+id/sort_chip" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_chip" android:stateListAnimator="@animator/press_sink" android:minHeight="48dp" android:gravity="center_vertical"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/qlInk"
         android:visibility="gone" />
     <ListView android:id="@+id/list" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" />
+        android:listSelector="@android:color/transparent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:divider="@null" android:dividerHeight="12dp"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="4dp" android:paddingBottom="14dp"
+        android:clipToPadding="false" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:padding="24dp" android:gravity="center"
-        android:visibility="gone" />
+        android:textColor="?attr/qlMuted" android:visibility="gone" />
 </LinearLayout>

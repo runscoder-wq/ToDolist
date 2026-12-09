@@ -1,0 +1,10 @@
+<resources>
+    <attr name="qlBg" format="color" />
+    <attr name="qlInk" format="color" />
+    <attr name="qlMuted" format="color" />
+    <attr name="qlYellow" format="color" />
+    <attr name="qlHeaderHi" format="color" />
+    <attr name="qlLateStroke" format="color" />
+    <attr name="qlLateText" format="color" />
+    <attr name="qlOnYellow" format="color" />
+</resources>

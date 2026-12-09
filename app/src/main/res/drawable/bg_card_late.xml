@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pressed: shadow hidden, face stays; press_sink moves the view 4dp onto the shadow spot -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="90" android:exitFadeDuration="120">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item android:right="4dp" android:bottom="4dp">
+                <shape>
+                    <solid android:color="?attr/qlBg" />
+                    <stroke android:width="2.5dp" android:color="?attr/qlLateStroke" />
+                    <corners android:radius="12dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item android:left="4dp" android:top="4dp">
+                <shape><solid android:color="?attr/qlLateStroke" /><corners android:radius="12dp" /></shape>
+            </item>
+            <item android:right="4dp" android:bottom="4dp">
+                <shape>
+                    <solid android:color="?attr/qlBg" />
+                    <stroke android:width="2.5dp" android:color="?attr/qlLateStroke" />
+                    <corners android:radius="12dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

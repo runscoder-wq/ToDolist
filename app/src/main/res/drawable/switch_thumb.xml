@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dot inset inside the 24dp track: on-yellow when checked so it shows on the yellow track, ink otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <inset android:inset="5dp">
+            <shape android:shape="oval">
+                <solid android:color="?attr/qlOnYellow" />
+                <size android:width="14dp" android:height="14dp" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:inset="5dp">
+            <shape android:shape="oval">
+                <solid android:color="?attr/qlInk" />
+                <size android:width="14dp" android:height="14dp" />
+            </shape>
+        </inset>
+    </item>
+</selector>
