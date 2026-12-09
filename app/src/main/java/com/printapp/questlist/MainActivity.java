@@ -23,7 +23,7 @@ public class MainActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_home);
-        ((TextView) findViewById(R.id.bar_title)).setText("Quest List");
+        ((TextView) findViewById(R.id.bar_title)).setText("TaskMaster");
         findViewById(R.id.bar_add).setVisibility(View.GONE);
         TextView rank = findViewById(R.id.xp_rank);
         rank.setTextSize(24);

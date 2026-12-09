@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
-    <application android:name=".App" android:label="Quest List" android:icon="@mipmap/icon" android:theme="@style/Theme.QL.Light" android:allowBackup="false">
+    <application android:name=".App" android:label="TaskMaster" android:icon="@mipmap/icon" android:theme="@style/Theme.QL.Light" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
