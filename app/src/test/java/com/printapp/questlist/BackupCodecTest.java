@@ -107,6 +107,9 @@ public class BackupCodecTest {
         assertTrue(BackupCodec.acceptSetting("rem_overdue_min", 1439));
         assertTrue(BackupCodec.acceptSetting("theme", "auto"));
         assertTrue(BackupCodec.acceptSetting("user_name", "Neel"));
+        assertFalse(BackupCodec.acceptSetting("gemini_model", "gemini 2.5"));
+        assertFalse(BackupCodec.acceptSetting("gemini_model", "../x"));
+        assertFalse(BackupCodec.acceptSetting("gemini_model", new String(new char[101]).replace('\0', 'a')));
         assertTrue(BackupCodec.acceptSetting("gemini_model", "gemini-2.5-flash"));
         assertTrue(BackupCodec.acceptSetting("sort_12", "due"));
         assertFalse(BackupCodec.acceptSetting("sort_12", "bogus"));

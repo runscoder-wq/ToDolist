@@ -11,6 +11,7 @@ import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
@@ -46,7 +47,7 @@ public class SettingsActivity extends BaseActivity {
 
         // ---- you ----
         bindName();
-        findViewById(R.id.name_chip).setOnClickListener(v -> textDialog("Your name", p.getString("user_name", ""), null, n -> {
+        findViewById(R.id.name_chip).setOnClickListener(v -> textDialog("Your name", p.getString("user_name", ""), null, 40, n -> {
             p.edit().putString("user_name", n).apply();
             bindName();
         }));
@@ -88,7 +89,8 @@ public class SettingsActivity extends BaseActivity {
         help.setContentDescription("How do I get a free key?");
         help.setOnClickListener(v -> startActivity(new Intent(this, KeyHelpActivity.class)));
         bindModel();
-        findViewById(R.id.model_chip).setOnClickListener(v -> textDialog("Gemini model", Rating.model(this), "Reset to default", m -> {
+        findViewById(R.id.model_chip).setOnClickListener(v -> textDialog("Gemini model", Rating.model(this), "Reset to default", 0, m -> {
+            if (!m.isEmpty() && !BackupCodec.validModel(m)) { toast("Model names use letters, numbers, dots and dashes"); return; }
             if (m.isEmpty()) p.edit().remove("gemini_model").apply();
             else p.edit().putString("gemini_model", m).apply();
             bindModel();
@@ -98,9 +100,18 @@ public class SettingsActivity extends BaseActivity {
         // ---- your data ----
         findViewById(R.id.backup).setContentDescription("Back up to a file");
         findViewById(R.id.restore).setContentDescription("Restore from a backup file");
-        findViewById(R.id.backup).setOnClickListener(v -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-                .putExtra(Intent.EXTRA_TITLE, "TaskMaster-backup-" + java.time.LocalDate.now() + ".json"), REQ_BACKUP));
+        findViewById(R.id.backup).setOnClickListener(v -> {
+            Runnable save = () -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, "TaskMaster-backup-" + java.time.LocalDate.now() + ".json"), REQ_BACKUP);
+            boolean anyLocked = false;
+            for (Section s : Db.get(this).allSections()) anyLocked |= s.isLocked();
+            if (!anyLocked) { save.run(); return; }
+            new AlertDialog.Builder(this)
+                    .setMessage("This file will include your locked sections in readable form. Keep it private.")
+                    .setPositiveButton("Continue", (d, w) -> save.run())
+                    .setNegativeButton("Cancel", null).show();
+        });
         findViewById(R.id.restore).setOnClickListener(v -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_RESTORE));
 
@@ -214,9 +225,10 @@ public class SettingsActivity extends BaseActivity {
     }
 
     /** Text dialog; OK passes the trimmed text (may be empty). The neutral button, if given, passes "". */
-    private void textDialog(String title, String initial, String neutral, java.util.function.Consumer<String> ok) {
+    private void textDialog(String title, String initial, String neutral, int maxLen, java.util.function.Consumer<String> ok) {
         EditText e = new EditText(this);
         e.setSingleLine(true);
+        if (maxLen > 0) e.setFilters(new InputFilter[] {new InputFilter.LengthFilter(maxLen)});
         e.setInputType(InputType.TYPE_CLASS_TEXT);
         e.setText(initial);
         e.setSelection(initial.length());
@@ -249,7 +261,7 @@ public class SettingsActivity extends BaseActivity {
     private void pasteKey() {
         ClipboardManager cm = getSystemService(ClipboardManager.class);
         ClipData clip = cm.getPrimaryClip();
-        CharSequence cs = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).coerceToText(this);
+        CharSequence cs = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText(); // plain text only: coerceToText may read a URI on the UI thread
         String k = cs == null ? "" : cs.toString().trim();
         if (k.isEmpty()) { toast("Copy your key first"); return; }
         p.edit().putString("gemini_key", k).apply();

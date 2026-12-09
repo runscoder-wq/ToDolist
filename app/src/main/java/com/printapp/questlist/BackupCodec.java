@@ -56,6 +56,9 @@ public final class BackupCodec {
     private static final java.util.Set<String> BOOLS = new java.util.HashSet<>(java.util.Arrays.asList(
             "rem_day", "rem_early", "rem_due", "rem_overdue", "ai_private_locked", "asked_notif"));
 
+    /** The model name goes into the request URL, so only a plain id is allowed. */
+    public static boolean validModel(String s) { return s.length() <= 100 && s.matches("[A-Za-z0-9._-]+"); }
+
     /** Restore whitelist: only known keys with the type the app reads and a value it can use, so a bad file can't crash a reader. */
     public static boolean acceptSetting(String k, Object v) {
         if (k == null || k.startsWith("gemini_key")) return false;
@@ -76,7 +79,7 @@ public final class BackupCodec {
         switch (k) {
             case "theme": return s.equals("light") || s.equals("dark") || s.equals("auto");
             case "user_name": return s.equals(s.trim()) && s.length() <= 40;
-            case "gemini_model": return !s.trim().isEmpty() && s.length() <= 100;
+            case "gemini_model": return validModel(s);
             default: return k.matches("sort_[0-9]+") && java.util.Arrays.asList(TaskOrder.MODES).contains(s);
         }
     }
