@@ -32,6 +32,7 @@ final class Rating {
             Db db = Db.get(a);
             Task t = db.getTask(taskId);
             if (t == null || !t.unrated) return;
+            if (prefs(a).getBoolean("ai_private_locked", true) && Reminders.locked(db, t)) return; // never send locked tasks to Gemini
             int[] r = Gemini.rate(key.trim(), model, t.title, t.notes == null ? "" : t.notes,
                     t.dueAt, System.currentTimeMillis());
             if (r == null) return;

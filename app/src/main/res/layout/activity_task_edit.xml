@@ -25,6 +25,18 @@
             android:stateListAnimator="@null" android:background="@drawable/bg_input" android:textAllCaps="false"
             android:textSize="16sp" android:textColor="?attr/qlInk" />
     </LinearLayout>
+    <LinearLayout style="@style/QL.Row" android:layout_marginTop="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Let AI rate this task" android:textSize="16sp" android:textColor="?attr/qlInk" />
+            <TextView android:id="@+id/ai_sub" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="Off = you pick XP and priority"
+                android:textSize="13sp" android:textColor="?attr/qlMuted" />
+        </LinearLayout>
+        <Switch android:id="@+id/ai_switch" style="@style/QL.Switch"
+            android:contentDescription="Let AI rate this task" />
+    </LinearLayout>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="16dp" android:text="PRIORITY" android:textSize="13sp"
         android:fontFamily="sans-serif-black" android:textColor="?attr/qlInk" />
