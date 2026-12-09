@@ -19,7 +19,7 @@
         <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowAnimationStyle">@style/QL.ScreenAnim</item>
-        <item name="android:alertDialogTheme">@style/QL.Dialog.Light</item>
+        <item name="android:alertDialogTheme">@style/QL.Dialog</item>
     </style>
     <style name="Theme.QL.Dark" parent="@android:style/Theme.Material.NoActionBar">
         <item name="qlBg">#121212</item>
@@ -38,7 +38,7 @@
         <item name="android:statusBarColor">#121212</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowAnimationStyle">@style/QL.ScreenAnim</item>
-        <item name="android:alertDialogTheme">@style/QL.Dialog.Dark</item>
+        <item name="android:alertDialogTheme">@style/QL.Dialog</item>
     </style>
     <!-- Settings page parts -->
     <style name="QL.Card" parent="">

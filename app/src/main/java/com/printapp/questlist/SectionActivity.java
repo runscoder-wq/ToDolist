@@ -1,5 +1,7 @@
 package com.printapp.questlist;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -21,7 +23,9 @@ import android.widget.Toast;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class SectionActivity extends BaseActivity {
     private long sectionId;
@@ -32,6 +36,7 @@ public class SectionActivity extends BaseActivity {
     private boolean showDone;
     private int doneCount;
     private PopupWindow sortPop; // dismissed in onPause so rotation/lock-gate finish() cannot leak it
+    private final Set<Long> pendingTicks = new HashSet<>(); // ticked, animating, not yet saved
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -76,12 +81,21 @@ public class SectionActivity extends BaseActivity {
                     if (checked == (t.doneAt != null)) return;
                     if (!checked) { toggle(t, false); return; }
                     c.setEnabled(false); // no double tap mid-animation
+                    pendingTicks.add(t.id);
                     row.animate().alpha(0f).translationY(12 * getResources().getDisplayMetrics().density)
-                            .setDuration(180).withEndAction(() -> {
-                                row.setAlpha(1f);
-                                row.setTranslationY(0f);
-                                c.setEnabled(true);
-                                if (!isFinishing() && !isDestroyed()) toggle(t, true);
+                            .setDuration(180).setListener(new AnimatorListenerAdapter() {
+                                private boolean cancelled;
+                                @Override public void onAnimationCancel(Animator a) { cancelled = true; }
+                                @Override public void onAnimationEnd(Animator a) { // also runs after a cancel
+                                    row.animate().setListener(null);
+                                    row.setAlpha(1f);
+                                    row.setTranslationY(0f);
+                                    c.setEnabled(true);
+                                    if (!commitTick(t.id)) return; // already committed by refresh or onPause
+                                    Runnable ui = () -> { if (!isFinishing() && !isDestroyed()) { refresh(); syncXp(true); } };
+                                    // a cancel comes from getView during layout: refresh after it, not inside it
+                                    if (cancelled) list.post(ui); else ui.run();
+                                }
                             });
                 });
                 long now = System.currentTimeMillis();
@@ -196,6 +210,7 @@ public class SectionActivity extends BaseActivity {
         super.onPause();
         App.setOnDataChanged(null);
         if (sortPop != null) sortPop.dismiss();
+        commitPendingTicks(); // backing out mid-animation must not lose the tick
     }
 
     private void toggle(Task t, boolean done) {
@@ -217,7 +232,18 @@ public class SectionActivity extends BaseActivity {
         celebrateRank(now);
     }
 
+    /** Saves a tick once (Db + reminders); the set doubles as the once-guard. */
+    private boolean commitTick(long id) {
+        if (!pendingTicks.remove(id)) return false;
+        Db.get(this).setDone(id, true);
+        afterTaskChanged(id);
+        return true;
+    }
+
+    private void commitPendingTicks() { for (Long id : new ArrayList<>(pendingTicks)) commitTick(id); }
+
     private void refresh() {
+        commitPendingTicks(); // rebinding cancels running tick animations; their data must already be in
         String mode = sortMode();
         String label = TaskOrder.LABELS[0]; // arrange treats unknown modes as priority too
         for (int i = 0; i < TaskOrder.MODES.length; i++) if (TaskOrder.MODES[i].equals(mode)) label = TaskOrder.LABELS[i];
