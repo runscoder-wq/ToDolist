@@ -76,6 +76,44 @@ final class Look {
         return v.data;
     }
 
+    /**
+     * Highlighter switch built from the current theme's colours: ink-outlined pill, yellow when on,
+     * knob in on-yellow ink when on and in ink when off. Built in code so both themes always get their own colours.
+     */
+    static void styleSwitch(android.widget.Switch s) {
+        float dp = s.getResources().getDisplayMetrics().density;
+        int ink = color(s.getContext(), R.attr.qlInk), bg = color(s.getContext(), R.attr.qlBg);
+        int yellow = color(s.getContext(), R.attr.qlYellow), onYellow = color(s.getContext(), R.attr.qlOnYellow);
+        android.graphics.drawable.StateListDrawable track = new android.graphics.drawable.StateListDrawable();
+        track.addState(new int[]{android.R.attr.state_checked}, pill(yellow, ink, dp));
+        track.addState(new int[]{}, pill(bg, ink, dp));
+        android.graphics.drawable.StateListDrawable thumb = new android.graphics.drawable.StateListDrawable();
+        thumb.addState(new int[]{android.R.attr.state_checked}, knob(onYellow, dp));
+        thumb.addState(new int[]{}, knob(ink, dp));
+        s.setTrackDrawable(track);
+        s.setThumbDrawable(thumb);
+        s.setTrackTintList(null);
+        s.setThumbTintList(null);
+    }
+
+    private static android.graphics.drawable.Drawable pill(int fill, int stroke, float dp) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(fill);
+        g.setStroke(Math.round(2 * dp), stroke);
+        g.setCornerRadius(999 * dp);
+        g.setSize(Math.round(44 * dp), Math.round(24 * dp));
+        return g;
+    }
+
+    private static android.graphics.drawable.Drawable knob(int fill, float dp) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setColor(fill);
+        g.setSize(Math.round(14 * dp), Math.round(14 * dp));
+        int in = Math.round(5 * dp);
+        return new android.graphics.drawable.InsetDrawable(g, in, in, in, in);
+    }
+
     /** Task.priority: 1 low, 2 mid, 3 high. */
     static int priorityColor(Context c, int priority) {
         return c.getColor(priority >= 3 ? R.color.prio_high : priority <= 1 ? R.color.prio_low : R.color.prio_mid);

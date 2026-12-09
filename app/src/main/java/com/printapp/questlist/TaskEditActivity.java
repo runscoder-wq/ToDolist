@@ -51,6 +51,7 @@ public class TaskEditActivity extends BaseActivity {
         diff = findViewById(R.id.difficulty);
 
         aiSwitch = findViewById(R.id.ai_switch);
+        Look.styleSwitch(aiSwitch);
 
         String[] opts = new String[5];
         for (int d = 1; d <= 5; d++) opts[d - 1] = d + " (" + Xp.forDifficulty(d) + " XP)";

@@ -211,6 +211,7 @@ public class SectionActivity extends BaseActivity {
         App.setOnDataChanged(null);
         if (sortPop != null) sortPop.dismiss();
         commitPendingTicks(); // backing out mid-animation must not lose the tick
+        if (isFinishing()) App.relock(sectionId); // leaving the section locks it again at once
     }
 
     private void toggle(Task t, boolean done) {

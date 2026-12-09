@@ -171,6 +171,7 @@ public class SettingsActivity extends BaseActivity {
     /** All switches default to on. */
     private void sw(int id, String key, String desc, boolean alarm) {
         Switch s = findViewById(id);
+        Look.styleSwitch(s);
         s.setChecked(p.getBoolean(key, true));
         s.setContentDescription(desc);
         s.setOnCheckedChangeListener((v, on) -> {

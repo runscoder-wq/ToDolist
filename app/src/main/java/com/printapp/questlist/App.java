@@ -13,6 +13,7 @@ public class App extends Application {
     static synchronized boolean isUnlocked(long sectionId) { return unlocked.contains(sectionId); }
     static synchronized void markUnlocked(long sectionId) { unlocked.add(sectionId); }
     static synchronized void clearUnlocked() { unlocked.clear(); }
+    static synchronized void relock(long sectionId) { unlocked.remove(sectionId); }
 
     // The resumed screen's reload, so a change made from an alarm/notification (main thread) shows at once.
     private static Runnable onDataChanged;
