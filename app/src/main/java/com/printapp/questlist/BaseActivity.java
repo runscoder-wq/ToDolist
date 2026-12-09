@@ -16,7 +16,12 @@ public class BaseActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Look.isDark(this) != dark) recreate(); // toggled on another screen
+        if (Look.isDark(this) != dark) Look.recreateWithFade(this); // toggled on another screen
+    }
+
+    @Override protected void onPostCreate(Bundle b) {
+        super.onPostCreate(b);
+        Look.fadeInIfSwitching(this);
     }
 
     /** Shows "New rank" once when the rank passes the last one celebrated; the first read just records it. */

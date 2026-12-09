@@ -13,8 +13,7 @@ final class Rating {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
 
     static String model(Context c) {
-        String m = prefs(c).getString("gemini_model", "");
-        return m == null || m.trim().isEmpty() ? Gemini.DEFAULT_MODEL : m.trim();
+        return Gemini.effectiveModel(prefs(c).getString("gemini_model", ""));
     }
 
     static boolean hasNetwork(Context c) {

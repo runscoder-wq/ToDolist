@@ -281,11 +281,12 @@ public class SettingsActivity extends BaseActivity {
         res.setTextColor(Look.color(this, R.attr.qlMuted));
         res.setText("Testing\u2026");
         new Thread(() -> {
-            boolean ok = Gemini.rate(k, model, "Test", "", null, System.currentTimeMillis()) != null;
+            Gemini.Result r = Gemini.rateDetailed(k, model, "Test", "", null, System.currentTimeMillis());
+            boolean ok = r.rating != null;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 btn.setEnabled(true);
-                res.setText(ok ? "\u2713 Key works" : "\u2717 Didn't work \u2014 check the key and your internet");
+                res.setText(ok ? "\u2713 Key works" : "\u2717 " + r.error);
                 res.setTextColor(Look.color(this, ok ? R.attr.qlInk : R.attr.qlLateText));
             });
         }).start();
