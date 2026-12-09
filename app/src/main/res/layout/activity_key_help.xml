@@ -3,4 +3,12 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:fitsSystemWindows="true">
     <include layout="@layout/top_bar" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/steps" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView android:id="@+id/intro" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="16sp"
+                android:textColor="?attr/qlInk" android:paddingBottom="12dp" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>
