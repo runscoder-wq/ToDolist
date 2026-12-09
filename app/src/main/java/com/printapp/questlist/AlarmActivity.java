@@ -65,7 +65,7 @@ public class AlarmActivity extends BaseActivity {
         due.setPadding(0, dp(8), 0, dp(24));
         box.addView(title);
         box.addView(due);
-        String[][] buttons = {{Reminders.DISMISS, "Dismiss"}, {Reminders.SNOOZE, "Snooze 10 min"}, {Reminders.DONE, "Mark done"}};
+        String[][] buttons = {{Reminders.DISMISS, "Dismiss"}, {Reminders.SNOOZE, "Snooze " + Reminders.config(this).snoozeMin + " min"}, {Reminders.DONE, "Mark done"}};
         for (String[] a : buttons) {
             Button btn = new Button(this);
             btn.setText(a[1]);

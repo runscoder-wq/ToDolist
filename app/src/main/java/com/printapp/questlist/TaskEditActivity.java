@@ -136,6 +136,7 @@ public class TaskEditActivity extends BaseActivity {
     private void pickDue() {
         Calendar c = Calendar.getInstance();
         if (dueAt != null) c.setTimeInMillis(dueAt);
+        int defMin = Rating.prefs(this).getInt("due_default_min", 1080);
         new DatePickerDialog(this, (dp, y, m, d) ->
                 new TimePickerDialog(this, (tp, h, min) -> {
                     Calendar r = Calendar.getInstance();
@@ -143,7 +144,7 @@ public class TaskEditActivity extends BaseActivity {
                     r.set(Calendar.MILLISECOND, 0);
                     dueAt = r.getTimeInMillis();
                     showDue();
-                }, dueAt != null ? c.get(Calendar.HOUR_OF_DAY) : 18, dueAt != null ? c.get(Calendar.MINUTE) : 0,
+                }, dueAt != null ? c.get(Calendar.HOUR_OF_DAY) : defMin / 60, dueAt != null ? c.get(Calendar.MINUTE) : defMin % 60,
                         android.text.format.DateFormat.is24HourFormat(this)).show(),
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
