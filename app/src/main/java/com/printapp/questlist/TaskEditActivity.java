@@ -71,6 +71,7 @@ public class TaskEditActivity extends BaseActivity {
             dueAt = b.getBoolean("has_due") ? b.getLong("due_at") : null;
             priority = b.getInt("priority", priority);
             aiOn = b.getBoolean("ai_on", aiOn);
+            shownDiff = b.getInt("diff_pos", shownDiff); // the spinner restores this pick later, at layout
         }
         aiSwitch.setChecked(aiOn && !aiPrivate);
         if (aiPrivate) {
@@ -79,7 +80,7 @@ public class TaskEditActivity extends BaseActivity {
         }
         diff.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
-                if (pos == shownDiff) return; // first layout and restore re-report the shown value
+                if (pos == shownDiff) return; // the first-layout callback (fresh or restored) reports the last known pick, not a user change
                 shownDiff = pos;
                 aiSwitch.setChecked(false); // a hand-picked difficulty means the user rates it
             }
@@ -113,11 +114,7 @@ public class TaskEditActivity extends BaseActivity {
         if (dueAt != null) out.putLong("due_at", dueAt);
         out.putInt("priority", priority);
         out.putBoolean("ai_on", aiSwitch.isChecked());
-    }
-
-    @Override protected void onRestoreInstanceState(Bundle b) {
-        super.onRestoreInstanceState(b);
-        shownDiff = diff.getSelectedItemPosition(); // the restored pick is not a user change
+        out.putInt("diff_pos", shownDiff);
     }
 
     private void showPriority() {
