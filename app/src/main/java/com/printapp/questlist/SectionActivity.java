@@ -64,12 +64,25 @@ public class SectionActivity extends BaseActivity {
                     return v;
                 }
                 if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.row_task, parent, false);
+                View row = v;
+                row.animate().cancel(); // a recycled row must never stay faded out
+                row.setAlpha(1f);
+                row.setTranslationY(0f);
                 CheckBox cb = v.findViewById(R.id.check);
+                cb.setEnabled(true);
                 cb.setOnCheckedChangeListener(null); // avoid firing from recycled state
                 cb.setChecked(t.doneAt != null);
                 cb.setOnCheckedChangeListener((c, checked) -> {
                     if (checked == (t.doneAt != null)) return;
-                    toggle(t, checked);
+                    if (!checked) { toggle(t, false); return; }
+                    c.setEnabled(false); // no double tap mid-animation
+                    row.animate().alpha(0f).translationY(12 * getResources().getDisplayMetrics().density)
+                            .setDuration(180).withEndAction(() -> {
+                                row.setAlpha(1f);
+                                row.setTranslationY(0f);
+                                c.setEnabled(true);
+                                if (!isFinishing() && !isDestroyed()) toggle(t, true);
+                            });
                 });
                 long now = System.currentTimeMillis();
                 boolean late = TaskOrder.isLate(t, now); // false for done tasks
@@ -146,6 +159,7 @@ public class SectionActivity extends BaseActivity {
             android.util.TypedValue tv = new android.util.TypedValue();
             getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
             o.setBackgroundResource(tv.resourceId);
+            o.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(this, R.animator.press_sink));
             o.setOnClickListener(x -> {
                 Rating.prefs(this).edit().putString("sort_" + sectionId, mode).apply();
                 pop.dismiss();
@@ -153,6 +167,7 @@ public class SectionActivity extends BaseActivity {
             });
             panel.addView(o, i); // above the footer
         }
+        pop.setAnimationStyle(R.style.QL_PopAnim);
         pop.showAsDropDown(anchor);
     }
 

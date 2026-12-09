@@ -31,6 +31,7 @@
         android:textColor="?attr/qlMuted" android:visibility="gone" />
     <TextView android:id="@+id/add_section" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_margin="14dp" android:background="@drawable/bg_button_primary"
+        android:stateListAnimator="@animator/press_sink"
         android:minHeight="48dp" android:gravity="center" android:text="+ NEW SECTION"
         android:textSize="14sp" android:fontFamily="sans-serif-black" android:textColor="?attr/qlOnYellow" />
 </LinearLayout>

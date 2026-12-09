@@ -87,6 +87,7 @@ public class KeyHelpActivity extends BaseActivity {
         btn.setTextSize(16);
         btn.setTextColor(attrColor(R.attr.qlOnYellow));
         btn.setBackgroundResource(R.drawable.bg_button_primary);
+        btn.setStateListAnimator(android.animation.AnimatorInflater.loadStateListAnimator(this, R.animator.press_sink));
         btn.setMinHeight(dp(52));
         btn.setOnClickListener(v -> {
             try {

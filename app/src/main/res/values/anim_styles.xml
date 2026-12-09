@@ -1,0 +1,21 @@
+<resources>
+    <!-- screen transitions; system animator/transition scales apply automatically -->
+    <style name="QL.ScreenAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_dim</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_undim</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_out</item>
+    </style>
+    <!-- sort popup and AlertDialogs -->
+    <style name="QL.PopAnim" parent="">
+        <item name="android:windowEnterAnimation">@anim/pop_in</item>
+        <item name="android:windowExitAnimation">@anim/pop_out</item>
+    </style>
+    <!-- same parents as the platform defaults, so dialogs look as before; only the animation changes -->
+    <style name="QL.Dialog.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/QL.PopAnim</item>
+    </style>
+    <style name="QL.Dialog.Dark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/QL.PopAnim</item>
+    </style>
+</resources>

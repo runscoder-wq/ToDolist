@@ -1,5 +1,6 @@
 package com.printapp.questlist;
 
+import android.animation.AnimatorInflater;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -20,6 +21,8 @@ public class AlarmActivity extends BaseActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // the lock-screen alarm keeps the platform default window animation, not the theme's slide
+        getWindow().setWindowAnimations(android.R.style.Animation_Activity);
         bind();
     }
 
@@ -68,7 +71,7 @@ public class AlarmActivity extends BaseActivity {
             btn.setText(a[1]);
             btn.setOnClickListener(v -> handle(a[0], id));
             btn.setBackgroundResource(Reminders.DONE.equals(a[0]) ? R.drawable.bg_button_primary : R.drawable.bg_input);
-            btn.setStateListAnimator(null);
+            btn.setStateListAnimator(AnimatorInflater.loadStateListAnimator(this, R.animator.press_sink));
             btn.setTextSize(16);
             btn.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
             btn.setTextColor(Reminders.DONE.equals(a[0]) ? Look.color(this, R.attr.qlOnYellow) : ink);

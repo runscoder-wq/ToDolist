@@ -2,7 +2,7 @@
 <!-- end/bottom padding is 4dp larger: bg_card's offset shadow takes that strip -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_card"
+    android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_card" android:stateListAnimator="@animator/press_sink"
     android:paddingStart="8dp" android:paddingTop="10dp" android:paddingEnd="16dp" android:paddingBottom="14dp">
     <CheckBox android:id="@+id/check" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:focusable="false" android:buttonTint="?attr/qlInk" />

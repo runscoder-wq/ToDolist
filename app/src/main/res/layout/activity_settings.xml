@@ -80,6 +80,7 @@
                     android:gravity="center_vertical" android:textSize="16sp" android:textColor="?attr/qlInk" />
                 <Button android:id="@+id/paste_key" style="@style/QL.Button" android:text="Paste new key"
                     android:background="@drawable/bg_button_primary" android:textColor="?attr/qlOnYellow"
+                    android:stateListAnimator="@animator/press_sink"
                     android:minHeight="52dp" />
                 <Button android:id="@+id/test_key" style="@style/QL.Button" android:text="Test key" />
                 <Button android:id="@+id/remove_key" style="@style/QL.Button" android:text="Remove key" />

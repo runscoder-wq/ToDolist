@@ -7,7 +7,7 @@
     <!-- shown by SectionActivity only -->
     <TextView android:id="@+id/sort_chip" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_chip" android:minHeight="48dp" android:gravity="center_vertical"
+        android:background="@drawable/bg_chip" android:stateListAnimator="@animator/press_sink" android:minHeight="48dp" android:gravity="center_vertical"
         android:paddingStart="14dp" android:paddingEnd="14dp"
         android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/qlInk"
         android:visibility="gone" />
