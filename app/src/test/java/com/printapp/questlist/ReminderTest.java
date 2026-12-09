@@ -37,4 +37,11 @@ public class ReminderTest {
     @Test public void customOverdueTime() { ZoneId z = ZoneId.of("Asia/Kolkata");
         long at10 = ZonedDateTime.of(2026,12,12,10,0,0,0,z).toInstant().toEpochMilli();
         assertEquals(ZonedDateTime.of(2026,12,12,20,30,0,0,z).toInstant().toEpochMilli(), Reminders.nextOverdue(at10, z, 20*60+30)); }
+    @Test public void overdueArmedEvenWhenDueAlarmOff() { ZoneId z = ZoneId.of("Asia/Kolkata");
+        Reminders.Config c = new Reminders.Config(true,true,false,true,60,540,10,120);
+        long now = ZonedDateTime.of(2026,12,12,10,0,0,0,z).toInstant().toEpochMilli();
+        long due = now + 2*H; // 12:00, so the first 9:00 after it is tomorrow
+        assertEquals(ZonedDateTime.of(2026,12,13,9,0,0,0,z).toInstant().toEpochMilli(), Reminders.overdueAt(due, now, z, c));
+        assertEquals(Reminders.nextOverdue(due, z, 540), Reminders.overdueAt(due, due, z, c)); // slot 2 re-arm lands on the same time
+        assertEquals(-1, Reminders.overdueAt(due, now, z, new Reminders.Config(true,true,false,false,60,540,10,120))); }
 }

@@ -56,6 +56,11 @@ final class Reminders {
         return t.toInstant().toEpochMilli();
     }
 
+    /** Slot 3 time: first overdueMin after the due time (or after now once past due); -1 when the nudge is off. */
+    static long overdueAt(long dueAt, long now, ZoneId zone, Config c) {
+        return c.overdue ? nextOverdue(Math.max(now, dueAt), zone, c.overdueMin) : -1;
+    }
+
     static String displayTitle(String title, boolean locked) {
         return locked ? "A task in a locked section is due" : title;
     }
@@ -84,7 +89,8 @@ final class Reminders {
         long now = System.currentTimeMillis();
         Config cfg = config(c);
         for (long[] s : slots(t.dueAt, now, cfg)) set(c, t.id, (int) s[0], s[1]);
-        if (cfg.overdue && t.dueAt <= now) set(c, t.id, 3, nextOverdue(now, ZoneId.systemDefault(), cfg.overdueMin));
+        long od = overdueAt(t.dueAt, now, ZoneId.systemDefault(), cfg); // armed even when the due alarm is off
+        if (od >= 0) set(c, t.id, 3, od);
     }
 
     static void cancel(Context c, long taskId) {
